@@ -31,15 +31,25 @@ HRESULT CMaterial::Initialize(const aiMaterial* pAIMaterial, const char_t* pMode
 
             char_t          szFullPath[MAX_PATH] = { "" };
 
-            strcpy_s(szFullPath, szDrive);
-            strcat_s(szFullPath, szDir);
-
-            /* 드라이브 문자(C:)가 없는 상대 경로면, 텍스처의 폴더 부분도 이어 붙인다. */
+            /* 1순위 : FBX 폴더 + 텍스처에 적힌 상대 경로 (예: ..\..\Textures\Verso\xxx.png) */
             if ('\0' == szTexDrive[0])
+            {
+                strcpy_s(szFullPath, szDrive);
+                strcat_s(szFullPath, szDir);
                 strcat_s(szFullPath, szTexDir);
+                strcat_s(szFullPath, szFileName);
+                strcat_s(szFullPath, szEXT);
+            }
 
-            strcat_s(szFullPath, szFileName);
-            strcat_s(szFullPath, szEXT);
+            /* 2순위 : 파일이 없으면 FBX 폴더 + 파일 이름만 (기존 방식) */
+            if ('\0' == szFullPath[0] ||
+                INVALID_FILE_ATTRIBUTES == GetFileAttributesA(szFullPath))
+            {
+                strcpy_s(szFullPath, szDrive);
+                strcat_s(szFullPath, szDir);
+                strcat_s(szFullPath, szFileName);
+                strcat_s(szFullPath, szEXT);
+            }
 
             wchar_t         szPerfectPath[MAX_PATH] = { TEXT("") };
 

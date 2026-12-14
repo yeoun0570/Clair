@@ -94,6 +94,14 @@ HRESULT CModel::Initialize(void* pArg)
 
 bool_t CModel::Play_Animation(f32_t fTimeDelta)
 {
+    /* 애니메이션이 없거나 아직 선택되지 않았으면 뼈 행렬만 갱신한다. */
+    if (m_Animations.empty() || m_iCurrentAnimIndex < 0)
+    {
+        for (auto& pBone : m_Bones)
+            pBone->Update_CombinedTransformationMatrix(m_Bones, XMLoadFloat4x4(&m_PreTransformMatrix));
+        return false;
+    }
+
     /* 1. 현재 재생하고자하는 애니메이션에 맞게끔 뼈들의 상태(m_TransformationMatrix)를 셋팅한다.  */
     m_isAnimFinished = !m_Animations[m_iCurrentAnimIndex]->Update_TransformationMatrices(m_Bones, m_isAnimLoop, fTimeDelta);
 
