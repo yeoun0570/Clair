@@ -9,7 +9,7 @@ public:
 	~CConverter_Model() = default;
 
 public:
-	bool_t Convert_Model(const char* pFilePath, const char* pSavePath);
+	bool_t Convert_Model(const char* pFilePath, const char* pSavePath, MODEL eType, fmatrix_t PreTransformMatrix = XMMatrixIdentity());
 
 private:
 #pragma region BONE
@@ -19,7 +19,8 @@ private:
 #pragma endregion
 
 #pragma region MESH
-	bool_t Write_Mesh(HANDLE hFile, const aiMesh* pAIMesh, const vector<BONE_DATA>& Bones);
+	bool_t Write_Mesh_ForAnim(HANDLE hFile, const aiMesh* pAIMesh, const vector<BONE_DATA>& Bones);
+	void   Write_Mesh_ForNonAnim(HANDLE hFile, const aiMesh* pAIMesh, fmatrix_t PreTransformMatrix);
 #pragma endregion
 
 #pragma region MATERIAL

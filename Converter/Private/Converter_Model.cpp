@@ -4,12 +4,15 @@ CConverter_Model::CConverter_Model()
 {
 }
 
-bool_t CConverter_Model::Convert_Model(const char* pFilePath, const char* pSavePath)
+bool_t CConverter_Model::Convert_Model(const char* pFilePath, const char* pSavePath, MODEL eType, fmatrix_t PreTransformMatrix)
 {
     Assimp::Importer    Importer;
 
     /* 엔진과 같은 플래그 (Model.cpp:64) + 뼈 가중치를 정점당 최대 4개로 정리(aiProcess_LimitBoneWeights) */
-    uint32_t            iFlag = aiProcess_ConvertToLeftHanded | aiProcessPreset_TargetRealtime_Fast | aiProcess_LimitBoneWeights;;
+    uint32_t            iFlag = aiProcess_ConvertToLeftHanded | aiProcessPreset_TargetRealtime_Fast | aiProcess_LimitBoneWeights;
+
+    if (MODEL::NONANIM == eType)
+        iFlag |= aiProcess_PreTransformVertices;
 
     const aiScene* pAIScene = Importer.ReadFile(pFilePath, iFlag);
     if (nullptr == pAIScene)
@@ -17,12 +20,6 @@ bool_t CConverter_Model::Convert_Model(const char* pFilePath, const char* pSaveP
         cout << "Load Failed : " << Importer.GetErrorString() << endl;
         return false;
     }
-
-    /* 저장 경로 : FBX 와 같은 폴더, 같은 이름, 확장자만 .model */
-    char    szDrive[MAX_PATH] = {};
-    char    szDir[MAX_PATH] = {};
-    char    szFileName[MAX_PATH] = {};
-    _splitpath_s(pFilePath, szDrive, MAX_PATH, szDir, MAX_PATH, szFileName, MAX_PATH, nullptr, 0);
 
     /* 1. 파일 개방 */
     HANDLE  hFile = CreateFileA(pSavePath,
@@ -44,7 +41,7 @@ bool_t CConverter_Model::Convert_Model(const char* pFilePath, const char* pSaveP
     const char szMagic[4] = { 'C', 'M', 'D', 'L' }; // 매직 넘버(Clair Model의 약자), 매직 넘버는 내가 만든 파일이라는 것을 표시
     Write_Bytes(hFile, szMagic, sizeof szMagic);
     Write(hFile, static_cast<uint32_t>(1));         // 버전
-    Write(hFile, ETOUI(MODEL::ANIM));               // 모델 타입
+    Write(hFile, ETOUI(eType));                     // 모델 타입
 
 
     /* [뼈] */
@@ -56,7 +53,14 @@ bool_t CConverter_Model::Convert_Model(const char* pFilePath, const char* pSaveP
     Write(hFile, pAIScene->mNumMeshes);
     for (uint32_t i = 0; i < pAIScene->mNumMeshes; ++i)
     {
-        if (false == Write_Mesh(hFile, pAIScene->mMeshes[i], Bones))
+        if (MODEL::NONANIM == eType)
+        {
+            /* 실패할 경우 */
+            Write_Mesh_ForNonAnim(hFile, pAIScene->mMeshes[i], PreTransformMatrix);
+            continue;
+        }
+
+        if (false == Write_Mesh_ForAnim(hFile, pAIScene->mMeshes[i], Bones))
         {
             /* 실패할 경우 */
             CloseHandle(hFile);
@@ -67,13 +71,21 @@ bool_t CConverter_Model::Convert_Model(const char* pFilePath, const char* pSaveP
     /* [재질] */
     Write(hFile, pAIScene->mNumMaterials);
     for (uint32_t i = 0; i < pAIScene->mNumMaterials; ++i)
-        Write_Material(hFile, pAIScene->mMaterials[i], pFilePath);
+    {
+        if (false == Write_Material(hFile, pAIScene->mMaterials[i], pFilePath))
+        {
+            /* 실패할 경우 */
+            CloseHandle(hFile);
+            return false;
+        }
+    }
 
     /* 디버깅 */
-    cout << "Saved : " << pSavePath << endl;
-    cout << "Bones : " << Bones.size() << ", Meshes : " << pAIScene->mNumMeshes
+    cout << "Model Saved : " << pSavePath << endl;
+    cout << "Bones : " << Bones.size() 
+        << ", Meshes : " << pAIScene->mNumMeshes
         << ", Materials : " << pAIScene->mNumMaterials << endl;
-    cout << "Size  : " << GetFileSize(hFile, nullptr) << " bytes" << endl;
+    cout << "Size  : " << GetFileSize(hFile, nullptr) << " bytes" << endl << endl;
 
     /* 3. 파일 소멸 */
     CloseHandle(hFile);
@@ -131,7 +143,7 @@ void CConverter_Model::Write_Bones(HANDLE hFile, const vector<BONE_DATA>& Bones)
 
 #pragma region MESH
 /* CMesh::Ready_VertexBuffer_ForAnim 과 같은 가공을 한다. */
-bool_t CConverter_Model::Write_Mesh(HANDLE hFile, const aiMesh* pAIMesh, const vector<BONE_DATA>& Bones)
+bool_t CConverter_Model::Write_Mesh_ForAnim(HANDLE hFile, const aiMesh* pAIMesh, const vector<BONE_DATA>& Bones)
 {
     uint32_t                iNumVertices = pAIMesh->mNumVertices;
     vector<VTXANIMMESH>     Vertices(iNumVertices);     /* 0으로 초기화된다. (가중치 비교에 필요) */
@@ -232,6 +244,59 @@ bool_t CConverter_Model::Write_Mesh(HANDLE hFile, const aiMesh* pAIMesh, const v
     }
 
     return true;
+}
+
+void CConverter_Model::Write_Mesh_ForNonAnim(HANDLE hFile, const aiMesh* pAIMesh, fmatrix_t PreTransformMatrix)
+{
+    uint32_t                iNumVertices = pAIMesh->mNumVertices;
+    vector<VTXMESH>     Vertices(iNumVertices);     /* 0으로 초기화된다. (가중치 비교에 필요) */
+
+#pragma region VERTEXBUFFER
+    for (uint32_t i = 0; i < iNumVertices; i++)
+    {
+        memcpy(&Vertices[i].vPosition, &pAIMesh->mVertices[i], sizeof float3_t);
+        XMStoreFloat3(&Vertices[i].vPosition,
+            XMVector3TransformCoord(XMLoadFloat3(&Vertices[i].vPosition), PreTransformMatrix));
+
+        memcpy(&Vertices[i].vNormal, &pAIMesh->mNormals[i], sizeof float3_t);
+        XMStoreFloat3(&Vertices[i].vNormal,
+            XMVector3TransformNormal(XMLoadFloat3(&Vertices[i].vNormal), PreTransformMatrix));
+
+        memcpy(&Vertices[i].vTangent, &pAIMesh->mTangents[i], sizeof float3_t);
+        XMStoreFloat3(&Vertices[i].vTangent,
+            XMVector3TransformNormal(XMLoadFloat3(&Vertices[i].vTangent), PreTransformMatrix));
+
+        memcpy(&Vertices[i].vBinormal, &pAIMesh->mBitangents[i], sizeof float3_t);
+        XMStoreFloat3(&Vertices[i].vBinormal,
+            XMVector3TransformNormal(XMLoadFloat3(&Vertices[i].vBinormal), PreTransformMatrix));
+
+        memcpy(&Vertices[i].vTexcoord, &pAIMesh->mTextureCoords[0][i], sizeof float2_t);
+    }
+#pragma endregion
+
+#pragma region INDEXBUFFER
+    uint32_t                iNumIndices = pAIMesh->mNumFaces * 3;
+    vector<uint32_t>        Indices;
+    Indices.reserve(iNumIndices);
+
+    for (uint32_t i = 0; i < pAIMesh->mNumFaces; ++i)
+    {
+        Indices.push_back(pAIMesh->mFaces[i].mIndices[0]);
+        Indices.push_back(pAIMesh->mFaces[i].mIndices[1]);
+        Indices.push_back(pAIMesh->mFaces[i].mIndices[2]);
+    }
+#pragma endregion
+
+    /* 쓰기 : 머티리얼 인덱스 → 정점 → 인덱스 → 뼈 */
+    Write(hFile, pAIMesh->mMaterialIndex); // 메시가 몇번 재질을 사용하는지 기억하기 위해 저장
+
+    Write(hFile, iNumVertices); // 메시의 정점 개수 기억하기
+    Write_Bytes(hFile, Vertices.data(), sizeof(VTXMESH) * iNumVertices); // 정점 저장
+
+    Write(hFile, iNumIndices); // 메시의 인덱스 개수 기억하기
+    Write_Bytes(hFile, Indices.data(), sizeof(uint32_t) * iNumIndices); // 인덱스 저장
+
+    Write(hFile, static_cast<uint32_t>(0));     /* NONANIM 은 메시별 뼈 없음 */
 }
 #pragma endregion
 
