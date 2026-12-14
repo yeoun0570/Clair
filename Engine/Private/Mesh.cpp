@@ -1,12 +1,20 @@
 #include "Mesh.h"
 
+#include "Model.h"
+#include "Bone.h"
+#include "GameInstance.h"
+
 CMesh::CMesh(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
     : CVIBuffer{ pDevice, pContext }
 {
 }
 
-HRESULT CMesh::Initialize_Prototype(MODEL eType, const aiMesh* pAIMesh, fmatrix_t PreTransformMatrix)
+HRESULT CMesh::Initialize_Prototype(MODEL eType, shared_ptr<CModel> pModel, const aiMesh* pAIMesh, fmatrix_t PreTransformMatrix)
 {
+    m_pCB = CConstantBuffer::Create(m_pDevice, m_pContext, m_BoneMatrices, sizeof float4x4_t * 512);
+    if (nullptr == m_pCB)
+        return E_FAIL;
+
 #pragma region PUBLIC
     m_iMaterialIndex = pAIMesh->mMaterialIndex;
     m_iNumVertexBuffers = 1;    
@@ -21,7 +29,7 @@ HRESULT CMesh::Initialize_Prototype(MODEL eType, const aiMesh* pAIMesh, fmatrix_
 
     if (FAILED(MODEL::NONANIM == eType ?
         Ready_VertexBuffer_ForNonAnim(pAIMesh, PreTransformMatrix) :
-        Ready_VertexBuffer_ForAnim(pAIMesh)))
+        Ready_VertexBuffer_ForAnim(pModel, pAIMesh)))
         return E_FAIL;
  
 #pragma endregion
@@ -60,6 +68,27 @@ HRESULT CMesh::Initialize_Prototype(MODEL eType, const aiMesh* pAIMesh, fmatrix_
 
 HRESULT CMesh::Initialize(void* pArg)
 {
+    return S_OK;
+}
+
+HRESULT CMesh::Bind_BoneMatrix_VertexShader(const vector<shared_ptr<CBone>>& Bones, uint32_t iSlot)
+{
+    uint32_t        iBoneIndex = {};
+
+    for (auto& iIndex : m_iBoneIndices)
+    {        
+        XMStoreFloat4x4(&m_BoneMatrices[iBoneIndex],
+            XMLoadFloat4x4(&m_OffsetMatrices[iBoneIndex]) * 
+            Bones[iIndex]->Get_CombinedTransformationMatrix());
+        
+        ++iBoneIndex;
+    }
+
+
+    m_pCB->Update(m_BoneMatrices, sizeof float4x4_t * 512);
+
+    m_pCB->Bind_VertexShader(iSlot);
+
     return S_OK;
 }
 
@@ -110,7 +139,7 @@ HRESULT CMesh::Ready_VertexBuffer_ForNonAnim(const aiMesh* pAIMesh, fmatrix_t Pr
     return S_OK;
 }
 
-HRESULT CMesh::Ready_VertexBuffer_ForAnim(const aiMesh* pAIMesh)
+HRESULT CMesh::Ready_VertexBuffer_ForAnim(shared_ptr<CModel> pModel, const aiMesh* pAIMesh)
 {
     m_iVertexStride = sizeof VTXANIMMESH;
     D3D11_BUFFER_DESC       VertexBufferDesc{};
@@ -136,6 +165,54 @@ HRESULT CMesh::Ready_VertexBuffer_ForAnim(const aiMesh* pAIMesh)
         memcpy(&pVertices[i].vTexcoord, &pAIMesh->mTextureCoords[0][i], sizeof float2_t);
     }
 
+    m_iNumBones = pAIMesh->mNumBones;
+
+    for (uint32_t i = 0; i < m_iNumBones; i++)
+    {
+        aiBone*     pAIBone = pAIMesh->mBones[i];
+
+        float4x4_t  OffsetMatrix = {};
+        memcpy(&OffsetMatrix, &pAIBone->mOffsetMatrix, sizeof float4x4_t);
+        XMStoreFloat4x4(&OffsetMatrix,
+            XMMatrixTranspose(XMLoadFloat4x4(&OffsetMatrix)));
+        m_OffsetMatrices.push_back(OffsetMatrix);
+
+        int32_t     iBoneIndex = pModel->Get_BoneIndex(pAIBone->mName.C_Str());
+
+        if (-1 == iBoneIndex)
+            return E_FAIL;
+
+        m_iBoneIndices.push_back(iBoneIndex);
+       
+        for (uint32_t j = 0; j < pAIBone->mNumWeights; j++)
+        {
+            if(0 == pVertices[pAIBone->mWeights[j].mVertexId].vBlendWeight.x)
+            {
+                pVertices[pAIBone->mWeights[j].mVertexId].vBlendIndex.x = i;
+                pVertices[pAIBone->mWeights[j].mVertexId].vBlendWeight.x = pAIBone->mWeights[j].mWeight;
+            }
+
+            else if (0 == pVertices[pAIBone->mWeights[j].mVertexId].vBlendWeight.y)
+            {
+                pVertices[pAIBone->mWeights[j].mVertexId].vBlendIndex.y = i;
+                pVertices[pAIBone->mWeights[j].mVertexId].vBlendWeight.y = pAIBone->mWeights[j].mWeight;
+            }
+
+            else if (0 == pVertices[pAIBone->mWeights[j].mVertexId].vBlendWeight.z)
+            {
+                pVertices[pAIBone->mWeights[j].mVertexId].vBlendIndex.z = i;
+                pVertices[pAIBone->mWeights[j].mVertexId].vBlendWeight.z = pAIBone->mWeights[j].mWeight;
+            }
+
+            else
+            {
+                pVertices[pAIBone->mWeights[j].mVertexId].vBlendIndex.w = i;
+                pVertices[pAIBone->mWeights[j].mVertexId].vBlendWeight.w = pAIBone->mWeights[j].mWeight;
+            }
+        }  
+
+    }
+
     D3D11_SUBRESOURCE_DATA          VertexInitialData{
         .pSysMem = pVertices.get(),
     };
@@ -146,11 +223,11 @@ HRESULT CMesh::Ready_VertexBuffer_ForAnim(const aiMesh* pAIMesh)
     return S_OK;
 }
 
-shared_ptr<CMesh> CMesh::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, MODEL eType, const aiMesh* pAIMesh, fmatrix_t PreTransformMatrix)
+shared_ptr<CMesh> CMesh::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, MODEL eType, shared_ptr<CModel> pModel, const aiMesh* pAIMesh, fmatrix_t PreTransformMatrix)
 {
     auto    pInstance = shared_ptr<CMesh>(new CMesh(pDevice, pContext));
 
-    if (FAILED(pInstance->Initialize_Prototype(eType, pAIMesh, PreTransformMatrix)))
+    if (FAILED(pInstance->Initialize_Prototype(eType, pModel, pAIMesh, PreTransformMatrix)))
     {
         MSG_BOX("Failed to Created : CMesh");
         pInstance.reset();

@@ -23,8 +23,10 @@ HRESULT CMonster::Initialize(void* pArg)
 	if (FAILED(Ready_Components()))
 		return E_FAIL;
 
-	/*m_pTransformCom->Set_State(STATE::POSITION,
-		XMVectorSet(CGameInstance::Get().Random(0.f, 10.f), 3.f, CGameInstance::Get().Random(0.f, 10.f), 1.f));*/
+	m_pModelCom->Set_Animation(rand() % 20, true);
+
+	m_pTransformCom->Set_State(STATE::POSITION,
+		XMVectorSet(CGameInstance::Get().Random(0.f, 10.f), 3.f, CGameInstance::Get().Random(0.f, 10.f), 1.f));
 	return S_OK;
 }
 
@@ -36,6 +38,11 @@ void CMonster::Priority_Update(f32_t fTimeDelta)
 void CMonster::Update(f32_t fTimeDelta)
 {
 	__super::Update(fTimeDelta);
+
+
+
+	if (false == m_pModelCom->Play_Animation(fTimeDelta))
+		int a = 10;
 
 
 }
@@ -64,6 +71,8 @@ HRESULT CMonster::Render()
 	{
 		if (FAILED(m_pModelCom->Bind_Material_PixelShader(i, aiTextureType_DIFFUSE, 0, 0)))
 			return E_FAIL;
+		if (FAILED(m_pModelCom->Bind_BoneMatrix_VertexShader(i, 2)))
+			return E_FAIL;
 
 		m_pModelCom->Render(i);
 	}
@@ -78,11 +87,11 @@ HRESULT CMonster::Render()
 
 HRESULT CMonster::Ready_Components()
 {
-	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_ForkLift"),
+	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Fiona"),
 		TEXT("Com_Model"), m_pModelCom)))
 		return E_FAIL;	
 
-	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_VertexShader_Mesh"),
+	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_VertexShader_AnimMesh"),
 		TEXT("Com_VS"), m_pShaderCom[ETOUI(SHADER::VERTEX)])))
 		return E_FAIL;
 

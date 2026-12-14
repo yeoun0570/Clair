@@ -40,7 +40,7 @@ HRESULT CLoader::Initialize(LEVEL eNextLevelID)
 
     InitializeCriticalSection(&m_CriticalSection);
 
-	/* 스레드를 생성한다. */
+	/* 스레듸를 생성하낟. */
     m_hThread = (HANDLE)_beginthreadex(nullptr, 0, ThreadMain, this, 0, nullptr);
     if (0 == m_hThread)
         return E_FAIL;
@@ -135,7 +135,7 @@ HRESULT CLoader::Loading_For_GamePlayLV()
     PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f));
 
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Fiona"),
-        CModel::Create(m_pDevice, m_pContext, "Bin/Resources/Models/Fiona/Fiona.fbx", PreTransformMatrix))))
+        CModel::Create(m_pDevice, m_pContext, MODEL::ANIM, "Bin/Resources/Models/Fiona/Fiona.fbx", PreTransformMatrix))))
         return E_FAIL;
 
 
@@ -143,7 +143,7 @@ HRESULT CLoader::Loading_For_GamePlayLV()
     PreTransformMatrix = XMMatrixScaling(0.01f, 0.01f, 0.01f) * XMMatrixRotationY(XMConvertToRadians(180.f));
 
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_ForkLift"),
-        CModel::Create(m_pDevice, m_pContext, "Bin/Resources/Models/ForkLift/ForkLift.fbx", PreTransformMatrix))))
+        CModel::Create(m_pDevice, m_pContext, MODEL::NONANIM, "Bin/Resources/Models/ForkLift/ForkLift.fbx", PreTransformMatrix))))
         return E_FAIL;
 
 
@@ -158,6 +158,11 @@ HRESULT CLoader::Loading_For_GamePlayLV()
     /* For.Prototype_Component_VertexShader_Mesh */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_VertexShader_Mesh"),
         CVertexShader::Create(m_pDevice, m_pContext, TEXT("Bin/ShaderFiles/VertexShader/VS_Mesh.hlsl"), VTXMESH::Elements, VTXMESH::iNumElements))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_VertexShader_AnimMesh */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_VertexShader_AnimMesh"),
+        CVertexShader::Create(m_pDevice, m_pContext, TEXT("Bin/ShaderFiles/VertexShader/VS_AnimMesh.hlsl"), VTXANIMMESH::Elements, VTXANIMMESH::iNumElements))))
         return E_FAIL;
 
     /* For.Prototype_Component_PixelShader_Terrain */
