@@ -147,6 +147,14 @@ HRESULT CLoader::Loading_For_GamePlayLV()
         return E_FAIL;
 
 
+    /* For.Prototype_Component_Model_Verso */
+    PreTransformMatrix = XMMatrixIdentity();
+
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Verso"),
+        CModel::Create(m_pDevice, m_pContext, MODEL::ANIM, "Bin/Resources/Models/Characters/Verso/Outfits/Default.fbx", PreTransformMatrix))))
+        return E_FAIL;
+
+
     
         
     lstrcpy(m_szLoadingText, TEXT("정점셰이더을 로딩 중 입니다."));

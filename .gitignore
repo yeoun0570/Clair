@@ -24,6 +24,7 @@
 /Client/Bin/*.exp
 /Client/Bin/*.pdb
 /Client/Bin/*.ilk
+/Client/Bin/Resources/
 /Engine/Bin/*.exe
 /Engine/Bin/*.dll
 /Engine/Bin/*.lib
