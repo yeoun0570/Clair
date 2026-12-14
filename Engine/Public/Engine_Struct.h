@@ -13,6 +13,14 @@ namespace Engine
 		uint32_t		iNumLevels;
 	}ENGINE_DESC;
 
+	typedef struct tagKeyFrame
+	{
+		XMFLOAT3		vScale;
+		XMFLOAT4		vRotation;
+		XMFLOAT3		vPosition;
+		float			fTrackPosition;
+	}KEYFRAME;
+
 	typedef struct tagLightDesc
 	{
 		XMFLOAT4		vDirection;

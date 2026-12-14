@@ -4,6 +4,12 @@ CBone::CBone()
 {
 }
 
+void CBone::Set_TransformationMatrix(fmatrix_t TransformationMatrix)
+{
+    XMStoreFloat4x4(&m_TransformationMatrix,
+        TransformationMatrix);
+}
+
 HRESULT CBone::Initialize(const aiNode* pAINode, int32_t iParentBoneIndex)
 {
     strcpy_s(m_szName, pAINode->mName.C_Str());

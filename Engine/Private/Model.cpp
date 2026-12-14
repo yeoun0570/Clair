@@ -3,6 +3,7 @@
 #include "Bone.h"
 
 #include "Material.h"
+#include "Animation.h"
 
 CModel::CModel(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
     : CComponent { pDevice, pContext }
@@ -18,8 +19,26 @@ CModel::CModel(const CModel& Prototype)
     , m_Materials{ Prototype.m_Materials }
     , m_PreTransformMatrix { Prototype.m_PreTransformMatrix }
     , m_Bones{ Prototype.m_Bones }
+    , m_iNumAnimations { Prototype.m_iNumAnimations } 
+    , m_Animations { Prototype.m_Animations }
 {
 
+}
+
+int32_t CModel::Get_BoneIndex(const char_t* pBoneName)
+{
+    int32_t     iBoneIndex = { -1 };
+
+    auto    iter = find_if(m_Bones.begin(), m_Bones.end(), [&](shared_ptr<CBone> pBone)->bool_t 
+        {
+            ++iBoneIndex;
+            return pBone->Compare_Name(pBoneName);
+        });
+
+    if (iter == m_Bones.end())
+        return -1;
+
+    return iBoneIndex;
 }
 
 HRESULT CModel::Initialize_Prototype(MODEL eType, const char_t* pModelFilePath, fmatrix_t PreTransformMatrix)
@@ -37,13 +56,16 @@ HRESULT CModel::Initialize_Prototype(MODEL eType, const char_t* pModelFilePath, 
 
     XMStoreFloat4x4(&m_PreTransformMatrix, PreTransformMatrix);
 
+    if (FAILED(Ready_Bones(m_pAIScene->mRootNode)))
+        return E_FAIL;
+
     if (FAILED(Ready_Meshes(PreTransformMatrix)))
         return E_FAIL;
 
     if (FAILED(Ready_Materials(pModelFilePath)))
         return E_FAIL;
 
-    if (FAILED(Ready_Bones(m_pAIScene->mRootNode)))
+    if (FAILED(Ready_Animations()))
         return E_FAIL;
 
     return S_OK;
@@ -57,7 +79,7 @@ HRESULT CModel::Initialize(void* pArg)
 void CModel::Play_Animation(f32_t fTimeDelta)
 {
     /* 1. 현재 재생하고자하는 애니메이션에 맞게끔 뼈들의 상태(m_TransformationMatrix)를 셋팅한다.  */
-
+    m_Animations[m_iCurrentAnimIndex]->Update_TransformationMatrices(m_Bones, fTimeDelta);
 
     /* 2. 모든 뼈들을 순회하면서 갱신된 m_TransformationMatrix행렬을 바탕으로하여 
     m_CombinedTransformationMatrix를 셋팅한다.*/
@@ -92,6 +114,11 @@ HRESULT CModel::Bind_Material_PixelShader(uint32_t iMeshIndex, aiTextureType eMa
     
 }
 
+HRESULT CModel::Bind_BoneMatrix_VertexShader(uint32_t iMeshIndex, uint32_t iSlot)
+{
+    return m_Meshes[iMeshIndex]->Bind_BoneMatrix_VertexShader(m_Bones, iSlot);    
+}
+
 HRESULT CModel::Ready_Meshes(fmatrix_t PreTransformMatrix)
 {
     m_iNumMeshes = m_pAIScene->mNumMeshes;
@@ -100,7 +127,7 @@ HRESULT CModel::Ready_Meshes(fmatrix_t PreTransformMatrix)
 
     for (uint32_t i = 0; i < m_iNumMeshes; i++)
     {
-        auto        pMesh = CMesh::Create(m_pDevice, m_pContext, m_eType, m_pAIScene->mMeshes[i], PreTransformMatrix);
+        auto        pMesh = CMesh::Create(m_pDevice, m_pContext, m_eType, dynamic_pointer_cast<CModel>(shared_from_this()), m_pAIScene->mMeshes[i], PreTransformMatrix);
         if (nullptr == pMesh)
             return E_FAIL;
 
@@ -141,6 +168,22 @@ HRESULT CModel::Ready_Bones(const aiNode* pAINode, int32_t iParentIndex)
 
     for (uint32_t i = 0; i < pAINode->mNumChildren; ++i)
         Ready_Bones(pAINode->mChildren[i], iBoneIndex);
+
+    return S_OK;
+}
+
+HRESULT CModel::Ready_Animations()
+{
+    m_iNumAnimations = m_pAIScene->mNumAnimations;
+
+    for (uint32_t i = 0; i < m_iNumAnimations; i++)
+    {
+        auto        pAnim = CAnimation::Create(dynamic_pointer_cast<CModel>(shared_from_this()), m_pAIScene->mAnimations[i]);
+        if (nullptr == pAnim)
+            return E_FAIL;
+
+        m_Animations.push_back(pAnim);
+    }   
 
     return S_OK;
 }

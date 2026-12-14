@@ -19,8 +19,19 @@ public:
 	~CBone() = default;
 
 public:
+	bool_t Compare_Name(const char_t* pName) {
+		return !strcmp(pName, m_szName);
+	}
+
+	matrix_t Get_CombinedTransformationMatrix() const {
+		return XMLoadFloat4x4(&m_CombinedTransformationMatrix);
+	}
+	void Set_TransformationMatrix(fmatrix_t TransformationMatrix);
+
+public:
 	HRESULT Initialize(const aiNode* pAINode, int32_t iParentBoneIndex);
 	void Update_CombinedTransformationMatrix(const vector<shared_ptr<class CBone>>& Bones, fmatrix_t PreTransformMatrix);
+	
 private:
 	char_t				m_szName[MAX_PATH] = { };
 	float4x4_t			m_TransformationMatrix = {}; /* 내 뼈만의 상태행렬 */

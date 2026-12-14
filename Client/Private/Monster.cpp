@@ -37,6 +37,8 @@ void CMonster::Update(f32_t fTimeDelta)
 {
 	__super::Update(fTimeDelta);
 
+	m_pModelCom->Play_Animation(fTimeDelta);
+
 
 }
 
@@ -64,6 +66,8 @@ HRESULT CMonster::Render()
 	{
 		if (FAILED(m_pModelCom->Bind_Material_PixelShader(i, aiTextureType_DIFFUSE, 0, 0)))
 			return E_FAIL;
+		if (FAILED(m_pModelCom->Bind_BoneMatrix_VertexShader(i, 2)))
+			return E_FAIL;
 
 		m_pModelCom->Render(i);
 	}
@@ -78,11 +82,11 @@ HRESULT CMonster::Render()
 
 HRESULT CMonster::Ready_Components()
 {
-	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_ForkLift"),
+	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Fiona"),
 		TEXT("Com_Model"), m_pModelCom)))
 		return E_FAIL;	
 
-	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_VertexShader_Mesh"),
+	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_VertexShader_AnimMesh"),
 		TEXT("Com_VS"), m_pShaderCom[ETOUI(SHADER::VERTEX)])))
 		return E_FAIL;
 
