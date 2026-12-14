@@ -1,19 +1,18 @@
 #pragma once
 
-#include "Converter_Defines.h"
+#include "Converter_Public.h"
 
-NS_BEGIN(Engine)
-
-class CConverter_Anim final
+class CConverter_Anim final : public CConverter_Public
 {
-private:
-	CConverter_Anim();
 public:
+	CConverter_Anim();
 	~CConverter_Anim() = default;
 
 public:
-	bool_t Convert_Anim(const char* pFilePath);
+	bool_t Convert_Anim(const char* pFilePath, const char* pSavePath);
 
+private:
+#pragma region CHANNEL
+	void Write_Channel(HANDLE hFile, const aiNodeAnim* pAIChannel);
+#pragma endregion
 };
-
-NS_END
