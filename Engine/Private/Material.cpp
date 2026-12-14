@@ -21,16 +21,23 @@ HRESULT CMaterial::Initialize(const aiMaterial* pAIMaterial, const char_t* pMode
 
             char_t          szDrive[MAX_PATH] = { "" };
             char_t          szDir[MAX_PATH] = { "" };
+            char_t          szTexDrive[MAX_PATH] = { "" };
+            char_t          szTexDir[MAX_PATH] = { "" };
             char_t          szFileName[MAX_PATH] = { "" };
             char_t          szEXT[MAX_PATH] = { "" };
 
             _splitpath_s(pModelFilePath, szDrive, MAX_PATH, szDir, MAX_PATH, nullptr, 0, nullptr, 0);
-            _splitpath_s(strTextureFilePath.C_Str(), nullptr, 0, nullptr, 0, szFileName, MAX_PATH, szEXT, MAX_PATH);
+            _splitpath_s(strTextureFilePath.C_Str(), szTexDrive, MAX_PATH, szTexDir, MAX_PATH, szFileName, MAX_PATH, szEXT, MAX_PATH);
 
             char_t          szFullPath[MAX_PATH] = { "" };
 
             strcpy_s(szFullPath, szDrive);
             strcat_s(szFullPath, szDir);
+
+            /* 드라이브 문자(C:)가 없는 상대 경로면, 텍스처의 폴더 부분도 이어 붙인다. */
+            if ('\0' == szTexDrive[0])
+                strcat_s(szFullPath, szTexDir);
+
             strcat_s(szFullPath, szFileName);
             strcat_s(szFullPath, szEXT);
 
