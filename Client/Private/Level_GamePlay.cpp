@@ -74,12 +74,12 @@ HRESULT CLevel_GamePlay::Ready_Layer_Camera(const wstring_t& strLayerTag)
 
 HRESULT CLevel_GamePlay::Ready_Layer_Monster(const wstring_t& strLayerTag)
 {
-    for (uint32_t i = 0; i < 10; ++i)
-    {
+    //for (uint32_t i = 0; i < 10; ++i)
+    //{
         if (FAILED(CGameInstance::Get().Add_GameObject(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Monster"),
             ETOUI(LEVEL::GAMEPLAY), strLayerTag)))
             return E_FAIL;
-    }
+    //}
     
 
     return S_OK;

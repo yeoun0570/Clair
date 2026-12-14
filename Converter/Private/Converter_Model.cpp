@@ -1,0 +1,297 @@
+#include "Converter_Model.h"
+
+CConverter_Model::CConverter_Model()
+{
+}
+
+bool_t CConverter_Model::Convert_Model(const char* pFilePath, const char* pSavePath)
+{
+    Assimp::Importer    Importer;
+
+    /* 엔진과 같은 플래그 (Model.cpp:64) + 뼈 가중치를 정점당 최대 4개로 정리(aiProcess_LimitBoneWeights) */
+    uint32_t            iFlag = aiProcess_ConvertToLeftHanded | aiProcessPreset_TargetRealtime_Fast | aiProcess_LimitBoneWeights;;
+
+    const aiScene* pAIScene = Importer.ReadFile(pFilePath, iFlag);
+    if (nullptr == pAIScene)
+    {
+        cout << "Load Failed : " << Importer.GetErrorString() << endl;
+        return false;
+    }
+
+    /* 저장 경로 : FBX 와 같은 폴더, 같은 이름, 확장자만 .model */
+    char    szDrive[MAX_PATH] = {};
+    char    szDir[MAX_PATH] = {};
+    char    szFileName[MAX_PATH] = {};
+    _splitpath_s(pFilePath, szDrive, MAX_PATH, szDir, MAX_PATH, szFileName, MAX_PATH, nullptr, 0);
+
+    /* 1. 파일 개방 */
+    HANDLE  hFile = CreateFileA(pSavePath,
+                                GENERIC_WRITE,
+                                NULL,
+                                NULL,
+                                CREATE_ALWAYS,
+                                FILE_ATTRIBUTE_NORMAL,
+                                NULL);
+
+    if (INVALID_HANDLE_VALUE == hFile)
+    {
+        cout << "File Open Failed : " << pSavePath << endl;
+        return false;
+    }
+
+    /* 2. 쓰기 */
+    /* [헤더] */
+    const char szMagic[4] = { 'C', 'M', 'D', 'L' }; // 매직 넘버(Clair Model의 약자), 매직 넘버는 내가 만든 파일이라는 것을 표시
+    Write_Bytes(hFile, szMagic, sizeof szMagic);
+    Write(hFile, static_cast<uint32_t>(1));         // 버전
+    Write(hFile, ETOUI(MODEL::ANIM));               // 모델 타입
+
+
+    /* [뼈] */
+    vector<BONE_DATA>   Bones;
+    Ready_Bones(pAIScene->mRootNode, -1, Bones);
+    Write_Bones(hFile, Bones);
+
+    /* [메시] */
+    Write(hFile, pAIScene->mNumMeshes);
+    for (uint32_t i = 0; i < pAIScene->mNumMeshes; ++i)
+    {
+        if (false == Write_Mesh(hFile, pAIScene->mMeshes[i], Bones))
+        {
+            /* 실패할 경우 */
+            CloseHandle(hFile);
+            return false;
+        }
+    }
+
+    /* [재질] */
+    Write(hFile, pAIScene->mNumMaterials);
+    for (uint32_t i = 0; i < pAIScene->mNumMaterials; ++i)
+        Write_Material(hFile, pAIScene->mMaterials[i], pFilePath);
+
+    /* 디버깅 */
+    cout << "Saved : " << pSavePath << endl;
+    cout << "Bones : " << Bones.size() << ", Meshes : " << pAIScene->mNumMeshes
+        << ", Materials : " << pAIScene->mNumMaterials << endl;
+    cout << "Size  : " << GetFileSize(hFile, nullptr) << " bytes" << endl;
+
+    /* 3. 파일 소멸 */
+    CloseHandle(hFile);
+
+    return true;
+}
+
+
+#pragma region BONE
+/* CModel::Ready_Bones 와 같은 순서(깊이 우선)로 모은다. */
+void CConverter_Model::Ready_Bones(const aiNode* pAINode, int32_t iParentIndex, vector<BONE_DATA>& Bones)
+{
+    BONE_DATA       Bone{};
+
+    strcpy_s(Bone.szName, pAINode->mName.C_Str());
+    Bone.iParentIndex = iParentIndex;
+
+    /* CBone::Initialize 와 동일하게 전치한다. */
+    memcpy(&Bone.TransformationMatrix, &pAINode->mTransformation, sizeof(XMFLOAT4X4));
+    XMStoreFloat4x4(&Bone.TransformationMatrix, XMMatrixTranspose(XMLoadFloat4x4(&Bone.TransformationMatrix)));
+
+    Bones.push_back(Bone);
+
+    int32_t         iBoneIndex = static_cast<int32_t>(Bones.size()) - 1;
+
+    for (uint32_t i = 0; i < pAINode->mNumChildren; ++i)
+        Ready_Bones(pAINode->mChildren[i], iBoneIndex, Bones);
+}
+
+int32_t CConverter_Model::Find_BoneIndex(const vector<BONE_DATA>& Bones, const char* pName)
+{
+    for (size_t i = 0; i < Bones.size(); ++i)
+    {
+        if (0 == strcmp(Bones[i].szName, pName))
+            return static_cast<int32_t>(i);
+    }
+
+    return -1;
+}
+
+void CConverter_Model::Write_Bones(HANDLE hFile, const vector<BONE_DATA>& Bones)
+{
+    Write(hFile, static_cast<uint32_t>(Bones.size()));
+
+
+    /* 뼈들을 BONE_DATA에 쓴다. */
+    for (auto& Bone : Bones)
+    {
+        Write_Name(hFile, Bone.szName);
+        Write(hFile, Bone.iParentIndex);
+        Write(hFile, Bone.TransformationMatrix);
+    }
+}
+#pragma endregion
+
+#pragma region MESH
+/* CMesh::Ready_VertexBuffer_ForAnim 과 같은 가공을 한다. */
+bool_t CConverter_Model::Write_Mesh(HANDLE hFile, const aiMesh* pAIMesh, const vector<BONE_DATA>& Bones)
+{
+    uint32_t                iNumVertices = pAIMesh->mNumVertices;
+    vector<VTXANIMMESH>     Vertices(iNumVertices);     /* 0으로 초기화된다. (가중치 비교에 필요) */
+
+#pragma region VERTEXBUFFER
+    for (uint32_t i = 0; i < iNumVertices; ++i)
+    {
+        memcpy(&Vertices[i].vPosition, &pAIMesh->mVertices[i], sizeof float3_t);
+        memcpy(&Vertices[i].vNormal, &pAIMesh->mNormals[i], sizeof float3_t);
+        memcpy(&Vertices[i].vTangent, &pAIMesh->mTangents[i], sizeof float3_t);
+        memcpy(&Vertices[i].vBinormal, &pAIMesh->mBitangents[i], sizeof float3_t);
+        memcpy(&Vertices[i].vTexcoord, &pAIMesh->mTextureCoords[0][i], sizeof float2_t);
+    }
+
+    vector<int32_t>         BoneIndices;
+    vector<float4x4_t>      OffsetMatrices;
+
+    for (uint32_t i = 0; i < pAIMesh->mNumBones; ++i)
+    {
+        aiBone* pAIBone = pAIMesh->mBones[i];
+
+        float4x4_t      OffsetMatrix{};
+        memcpy(&OffsetMatrix, &pAIBone->mOffsetMatrix, sizeof(float4x4_t));
+        XMStoreFloat4x4(&OffsetMatrix,
+            XMMatrixTranspose(XMLoadFloat4x4(&OffsetMatrix)));
+        OffsetMatrices.push_back(OffsetMatrix);
+
+        int32_t         iBoneIndex = Find_BoneIndex(Bones, pAIBone->mName.C_Str());
+
+        if (-1 == iBoneIndex)
+        {
+            cout << "Bone Not Found : " << pAIBone->mName.C_Str() << endl;
+            return false;
+        }
+
+        BoneIndices.push_back(iBoneIndex);
+
+        for (uint32_t j = 0; j < pAIBone->mNumWeights; ++j)
+        {
+            auto& Vertex = Vertices[pAIBone->mWeights[j].mVertexId];
+            float           fWeight = pAIBone->mWeights[j].mWeight;
+
+            if (0 == Vertex.vBlendWeight.x)
+            {
+                Vertex.vBlendIndex.x = i;
+                Vertex.vBlendWeight.x = fWeight;
+            }
+
+            else if (0 == Vertex.vBlendWeight.y)
+            {
+                Vertex.vBlendIndex.y = i;
+                Vertex.vBlendWeight.y = fWeight;
+            }
+
+            else if (0 == Vertex.vBlendWeight.z)
+            {
+                Vertex.vBlendIndex.z = i;
+                Vertex.vBlendWeight.z = fWeight;
+            }
+
+            else
+            {
+                Vertex.vBlendIndex.w = i;
+                Vertex.vBlendWeight.w = fWeight;
+            }
+        }
+    }
+#pragma endregion
+
+#pragma region INDEXBUFFER
+    uint32_t                iNumIndices = pAIMesh->mNumFaces * 3;
+    vector<uint32_t>        Indices;
+    Indices.reserve(iNumIndices);
+
+    for (uint32_t i = 0; i < pAIMesh->mNumFaces; ++i)
+    {
+        Indices.push_back(pAIMesh->mFaces[i].mIndices[0]);
+        Indices.push_back(pAIMesh->mFaces[i].mIndices[1]);
+        Indices.push_back(pAIMesh->mFaces[i].mIndices[2]);
+    }
+#pragma endregion
+
+    /* 쓰기 : 머티리얼 인덱스 → 정점 → 인덱스 → 뼈 */
+    Write(hFile, pAIMesh->mMaterialIndex); // 메시가 몇번 재질을 사용하는지 기억하기 위해 저장
+
+    Write(hFile, iNumVertices); // 메시의 정점 개수 기억하기
+    Write_Bytes(hFile, Vertices.data(), sizeof(VTXANIMMESH) * iNumVertices); // 정점 저장
+
+    Write(hFile, iNumIndices); // 메시의 인덱스 개수 기억하기
+    Write_Bytes(hFile, Indices.data(), sizeof(uint32_t) * iNumIndices); // 인덱스 저장
+
+    Write(hFile, static_cast<uint32_t>(BoneIndices.size()));
+    for (size_t i = 0; i < BoneIndices.size(); ++i)
+    {
+        /* Write_Bones와 다르게 전체 뼈대에서의 번호 + 오프셋 행렬 저장 */
+        Write(hFile, BoneIndices[i]);       
+        Write(hFile, OffsetMatrices[i]);
+    }
+
+    return true;
+}
+#pragma endregion
+
+#pragma region MATERIAL
+bool_t CConverter_Model::Write_Material(HANDLE hFile, const aiMaterial* pAIMaterial, const char_t* pModelFilePath)
+{
+    /* CMaterial::Initialize 와 같은 규칙 */
+
+    for (uint32_t i = 0; i < AI_TEXTURE_TYPE_MAX; i++)
+    {
+        uint32_t    iNumTextures = pAIMaterial->GetTextureCount(static_cast<aiTextureType>(i));
+        Write(hFile, iNumTextures);
+
+        for (uint32_t j = 0; j < iNumTextures; j++)
+        {
+            aiString        strTextureFilePath = {};
+
+            if (FAILED(pAIMaterial->GetTexture(static_cast<aiTextureType>(i), j, &strTextureFilePath)))
+            {
+                /* 실패할 경우 */
+                CloseHandle(hFile);
+                return false;
+            }
+
+            char_t          szDrive[MAX_PATH] = { "" };
+            char_t          szDir[MAX_PATH] = { "" };
+            char_t          szTexDrive[MAX_PATH] = { "" };
+            char_t          szTexDir[MAX_PATH] = { "" };
+            char_t          szFileName[MAX_PATH] = { "" };
+            char_t          szEXT[MAX_PATH] = { "" };
+
+            _splitpath_s(pModelFilePath, szDrive, MAX_PATH, szDir, MAX_PATH, nullptr, 0, nullptr, 0);
+            _splitpath_s(strTextureFilePath.C_Str(), szTexDrive, MAX_PATH, szTexDir, MAX_PATH, szFileName, MAX_PATH, szEXT, MAX_PATH);
+
+            char_t          szFullPath[MAX_PATH] = { "" };
+
+            /* 1순위 : FBX 폴더 + 텍스처에 적힌 상대 경로 (예: ..\..\Textures\Verso\xxx.png) */
+            if ('\0' == szTexDrive[0])
+            {
+                strcpy_s(szFullPath, szDrive);
+                strcat_s(szFullPath, szDir);
+                strcat_s(szFullPath, szTexDir);
+                strcat_s(szFullPath, szFileName);
+                strcat_s(szFullPath, szEXT);
+            }
+
+            /* 2순위 : 파일이 없으면 FBX 폴더 + 파일 이름만 (기존 방식) */
+            if ('\0' == szFullPath[0] ||
+                INVALID_FILE_ATTRIBUTES == GetFileAttributesA(szFullPath))
+            {
+                strcpy_s(szFullPath, szDrive);
+                strcat_s(szFullPath, szDir);
+                strcat_s(szFullPath, szFileName);
+                strcat_s(szFullPath, szEXT);
+            }
+
+            Write_Name(hFile, szFullPath);
+        }
+    }
+
+    return true;
+}
+#pragma endregion

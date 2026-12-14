@@ -24,7 +24,11 @@
 /Client/Bin/*.exp
 /Client/Bin/*.pdb
 /Client/Bin/*.ilk
-/Client/Bin/Resources/
+/Client/Bin/Resources/**
+# Converted binary assets (.model / .anim) are tracked
+!/Client/Bin/Resources/**/
+!/Client/Bin/Resources/**/*.model
+!/Client/Bin/Resources/**/*.anim
 /Engine/Bin/*.exe
 /Engine/Bin/*.dll
 /Engine/Bin/*.lib
