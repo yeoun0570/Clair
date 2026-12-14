@@ -59,7 +59,7 @@ HRESULT CChannel::Initialize(shared_ptr<class CModel> pModel, const aiNodeAnim* 
     return S_OK;
 }
 
-void CChannel::Update_TransformationMatrix(const vector<shared_ptr<class CBone>>& Bones, f32_t fCurrentTrackPosition)
+void CChannel::Update_TransformationMatrix(const vector<shared_ptr<class CBone>>& Bones, uint32_t* pLeftKeyFrameIndex, f32_t fCurrentTrackPosition)
 {
     matrix_t        TransformationMatrix{};
     vector_t        vScale{}, vRotation{}, vTranslation{};
@@ -77,22 +77,22 @@ void CChannel::Update_TransformationMatrix(const vector<shared_ptr<class CBone>>
 
     else
     {
-        if(fCurrentTrackPosition >= m_KeyFrames[m_iLeftKeyFrameIndex + 1].fTrackPosition)
-            ++m_iLeftKeyFrameIndex;
+        while(fCurrentTrackPosition >= m_KeyFrames[*pLeftKeyFrameIndex + 1].fTrackPosition)
+            ++*pLeftKeyFrameIndex;
 
-        f32_t       fRatio = (fCurrentTrackPosition - m_KeyFrames[m_iLeftKeyFrameIndex].fTrackPosition) /
-            (m_KeyFrames[m_iLeftKeyFrameIndex + 1].fTrackPosition - m_KeyFrames[m_iLeftKeyFrameIndex].fTrackPosition);
+        f32_t       fRatio = (fCurrentTrackPosition - m_KeyFrames[*pLeftKeyFrameIndex].fTrackPosition) /
+            (m_KeyFrames[*pLeftKeyFrameIndex + 1].fTrackPosition - m_KeyFrames[*pLeftKeyFrameIndex].fTrackPosition);
 
-        vector_t    vLeftScale = XMLoadFloat3(&m_KeyFrames[m_iLeftKeyFrameIndex].vScale);
-        vector_t    vRightScale = XMLoadFloat3(&m_KeyFrames[m_iLeftKeyFrameIndex + 1].vScale);
+        vector_t    vLeftScale = XMLoadFloat3(&m_KeyFrames[*pLeftKeyFrameIndex].vScale);
+        vector_t    vRightScale = XMLoadFloat3(&m_KeyFrames[*pLeftKeyFrameIndex + 1].vScale);
         vScale = XMVectorLerp(vLeftScale, vRightScale, fRatio);
 
-        vector_t    vLeftRotation = XMLoadFloat4(&m_KeyFrames[m_iLeftKeyFrameIndex].vRotation);
-        vector_t    vRightRotation = XMLoadFloat4(&m_KeyFrames[m_iLeftKeyFrameIndex + 1].vRotation);
+        vector_t    vLeftRotation = XMLoadFloat4(&m_KeyFrames[*pLeftKeyFrameIndex].vRotation);
+        vector_t    vRightRotation = XMLoadFloat4(&m_KeyFrames[*pLeftKeyFrameIndex + 1].vRotation);
         vRotation = XMQuaternionSlerp(vLeftRotation, vRightRotation, fRatio);
 
-        vector_t    vLeftPosition = XMLoadFloat3(&m_KeyFrames[m_iLeftKeyFrameIndex].vPosition);
-        vector_t    vRightPosition = XMLoadFloat3(&m_KeyFrames[m_iLeftKeyFrameIndex + 1].vPosition);
+        vector_t    vLeftPosition = XMLoadFloat3(&m_KeyFrames[*pLeftKeyFrameIndex].vPosition);
+        vector_t    vRightPosition = XMLoadFloat3(&m_KeyFrames[*pLeftKeyFrameIndex + 1].vPosition);
         vTranslation = XMVectorSetW(XMVectorLerp(vLeftPosition, vRightPosition, fRatio), 1.f);
     }
 

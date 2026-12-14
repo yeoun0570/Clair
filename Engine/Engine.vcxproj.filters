@@ -249,10 +249,10 @@
     <ClInclude Include="public\Bone.h">
       <Filter>01.Utility\04.Component\Model\Bone</Filter>
     </ClInclude>
-    <ClInclude Include="Public\Animation.h">
+    <ClInclude Include="public\Animation.h">
       <Filter>01.Utility\04.Component\Model\Animation</Filter>
     </ClInclude>
-    <ClInclude Include="Public\Channel.h">
+    <ClInclude Include="public\Channel.h">
       <Filter>01.Utility\04.Component\Model\Channel</Filter>
     </ClInclude>
   </ItemGroup>
@@ -359,10 +359,10 @@
     <ClCompile Include="Private\Bone.cpp">
       <Filter>01.Utility\04.Component\Model\Bone</Filter>
     </ClCompile>
-    <ClCompile Include="Private\Animation.cpp">
+    <ClCompile Include="private\Animation.cpp">
       <Filter>01.Utility\04.Component\Model\Animation</Filter>
     </ClCompile>
-    <ClCompile Include="Private\Channel.cpp">
+    <ClCompile Include="private\Channel.cpp">
       <Filter>01.Utility\04.Component\Model\Channel</Filter>
     </ClCompile>
   </ItemGroup>

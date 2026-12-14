@@ -18,10 +18,15 @@ CModel::CModel(const CModel& Prototype)
     , m_iNumMaterials{ Prototype.m_iNumMaterials }
     , m_Materials{ Prototype.m_Materials }
     , m_PreTransformMatrix { Prototype.m_PreTransformMatrix }
-    , m_Bones{ Prototype.m_Bones }
+   // , m_Bones{ Prototype.m_Bones }
     , m_iNumAnimations { Prototype.m_iNumAnimations } 
-    , m_Animations { Prototype.m_Animations }
+    // , m_Animations { Prototype.m_Animations }
 {
+    for (auto& pPrototypeBone : Prototype.m_Bones)
+        m_Bones.push_back(pPrototypeBone->Clone());
+
+    for (auto& pPrototypeAnim : Prototype.m_Animations)
+        m_Animations.push_back(pPrototypeAnim->Clone());
 
 }
 
@@ -29,16 +34,27 @@ int32_t CModel::Get_BoneIndex(const char_t* pBoneName)
 {
     int32_t     iBoneIndex = { -1 };
 
-    auto    iter = find_if(m_Bones.begin(), m_Bones.end(), [&](shared_ptr<CBone> pBone)->bool_t 
-        {
-            ++iBoneIndex;
-            return pBone->Compare_Name(pBoneName);
-        });
+    auto    iter = find_if(m_Bones.begin(), m_Bones.end(), [&](shared_ptr<CBone> pBone)->bool_t {
+        ++iBoneIndex;
+        return pBone->Compare_Name(pBoneName);
+    });
 
     if (iter == m_Bones.end())
         return -1;
 
     return iBoneIndex;
+}
+
+void CModel::Set_Animation(uint32_t iAnimIdx, bool_t iLoop)
+{
+    if (iAnimIdx >= m_iNumAnimations || 
+        m_iCurrentAnimIndex == iAnimIdx)
+        return;
+
+    m_isAnimLoop = iLoop;
+    m_iCurrentAnimIndex = iAnimIdx;
+
+    m_Animations[m_iCurrentAnimIndex]->Reset();
 }
 
 HRESULT CModel::Initialize_Prototype(MODEL eType, const char_t* pModelFilePath, fmatrix_t PreTransformMatrix)
@@ -76,10 +92,10 @@ HRESULT CModel::Initialize(void* pArg)
     return S_OK;
 }
 
-void CModel::Play_Animation(f32_t fTimeDelta)
+bool_t CModel::Play_Animation(f32_t fTimeDelta)
 {
     /* 1. 현재 재생하고자하는 애니메이션에 맞게끔 뼈들의 상태(m_TransformationMatrix)를 셋팅한다.  */
-    m_Animations[m_iCurrentAnimIndex]->Update_TransformationMatrices(m_Bones, fTimeDelta);
+    m_isAnimFinished = !m_Animations[m_iCurrentAnimIndex]->Update_TransformationMatrices(m_Bones, m_isAnimLoop, fTimeDelta);
 
     /* 2. 모든 뼈들을 순회하면서 갱신된 m_TransformationMatrix행렬을 바탕으로하여 
     m_CombinedTransformationMatrix를 셋팅한다.*/
@@ -88,6 +104,8 @@ void CModel::Play_Animation(f32_t fTimeDelta)
         if (nullptr != pBone)
             pBone->Update_CombinedTransformationMatrix(m_Bones, XMLoadFloat4x4(&m_PreTransformMatrix));
     }
+
+    return !m_isAnimFinished;
 }
 
 HRESULT CModel::Render(uint32_t iMeshIndex)

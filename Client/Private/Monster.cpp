@@ -23,8 +23,10 @@ HRESULT CMonster::Initialize(void* pArg)
 	if (FAILED(Ready_Components()))
 		return E_FAIL;
 
-	/*m_pTransformCom->Set_State(STATE::POSITION,
-		XMVectorSet(CGameInstance::Get().Random(0.f, 10.f), 3.f, CGameInstance::Get().Random(0.f, 10.f), 1.f));*/
+	m_pModelCom->Set_Animation(rand() % 20, true);
+
+	m_pTransformCom->Set_State(STATE::POSITION,
+		XMVectorSet(CGameInstance::Get().Random(0.f, 10.f), 3.f, CGameInstance::Get().Random(0.f, 10.f), 1.f));
 	return S_OK;
 }
 
@@ -37,7 +39,10 @@ void CMonster::Update(f32_t fTimeDelta)
 {
 	__super::Update(fTimeDelta);
 
-	m_pModelCom->Play_Animation(fTimeDelta);
+
+
+	if (false == m_pModelCom->Play_Animation(fTimeDelta))
+		int a = 10;
 
 
 }

@@ -20,16 +20,20 @@ public:
 	int32_t Get_BoneIndex(const char_t* pBoneName);
 
 public:
+	void Set_Animation(uint32_t iAnimIdx, bool_t iLoop = true);
+
+public:
 	virtual HRESULT Initialize_Prototype(MODEL eType, const char_t* pModelFilePath, fmatrix_t PreTransformMatrix);
 	virtual HRESULT Initialize(void* pArg) override;
 
 	
 
 public:
-	void Play_Animation(f32_t fTimeDelta);
+	bool_t Play_Animation(f32_t fTimeDelta);
 	HRESULT Render(uint32_t iMeshIndex);
 	HRESULT Bind_Material_PixelShader(uint32_t iMeshIndex, aiTextureType eMaterialType, uint32_t iSlot, uint32_t iTextureIndex = 0);
 	HRESULT Bind_BoneMatrix_VertexShader(uint32_t iMeshIndex, uint32_t iSlot);
+	
 
 private:
 	const aiScene*				m_pAIScene = { nullptr };
@@ -46,7 +50,9 @@ private:
 
 	vector<shared_ptr<class CBone>>		m_Bones;
 
-	uint32_t								m_iCurrentAnimIndex = {};
+	bool_t									m_isAnimLoop = { false };
+	bool_t									m_isAnimFinished = { false };
+	int32_t								m_iCurrentAnimIndex = {-1};
 	uint32_t								m_iNumAnimations = {};	
 	vector<shared_ptr<class CAnimation>>	m_Animations;
 

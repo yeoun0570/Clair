@@ -36,12 +36,13 @@ private:
 	char_t				m_szName[MAX_PATH] = { };
 	float4x4_t			m_TransformationMatrix = {}; /* 내 뼈만의 상태행렬 */
 	float4x4_t			m_CombinedTransformationMatrix = {}; /* 내뼈행렬 * 부모뼈행렬 */
-	// shared_ptr<CBone>	m_pParentBone = { nullptr };
+
 	int32_t				m_iParentBoneIndex = { -1 };
 
 
 public:
 	static shared_ptr<CBone> Create(const aiNode* pAINode, int32_t iParentBoneIndex);
+	shared_ptr<CBone> Clone();
 };
 
 NS_END
