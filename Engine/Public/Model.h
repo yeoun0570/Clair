@@ -20,10 +20,10 @@ public:
 	int32_t Get_BoneIndex(const char_t* pBoneName);
 
 public:
-	void Set_Animation(uint32_t iAnimIdx, bool_t iLoop = true);
+	void Set_Animation(const wstring_t& strAnimTag, bool_t iLoop = true);
 
 public:
-	virtual HRESULT Initialize_Prototype(const char_t* pModelFilePath, const char_t* pAnimFilePath = nullptr);
+	virtual HRESULT Initialize_Prototype(const char_t* pModelFilePath);
 	virtual HRESULT Initialize(void* pArg) override;
 
 	
@@ -33,6 +33,7 @@ public:
 	HRESULT Render(uint32_t iMeshIndex);
 	HRESULT Bind_Material_PixelShader(uint32_t iMeshIndex, aiTextureType eMaterialType, uint32_t iSlot, uint32_t iTextureIndex = 0);
 	HRESULT Bind_BoneMatrix_VertexShader(uint32_t iMeshIndex, uint32_t iSlot);
+	HRESULT Bind_Leader(shared_ptr<CModel> pLeaderModel);
 	
 
 private:
@@ -49,20 +50,22 @@ private:
 
 	bool_t									m_isAnimLoop = { false };
 	bool_t									m_isAnimFinished = { false };
-	int32_t									m_iCurrentAnimIndex = {-1};
-	uint32_t								m_iNumAnimations = {};	
-	vector<shared_ptr<class CAnimation>>	m_Animations;
-	//map<const wstring_t, shared_ptr<class CAnimation>>	m_Animations;
+
+	shared_ptr<class CAnimation>			m_pCurrentAnimation;
+	map<const wstring_t, shared_ptr<class CAnimation>>	m_Animations;
+
+	shared_ptr<CModel>						m_pLeaderModel;			/* 따라갈 모델 (소유하지 않음) */
+	vector<int32_t>							m_LeaderBoneIndices;	/* 내 뼈 i → 리더 뼈 번호 (-1 이면 내 로컬 유지) */
 
 public:
 	HRESULT Ready_Bones(HANDLE hFile);
 	HRESULT Ready_Meshes(MODEL eType, HANDLE hFile);
 	HRESULT Ready_Materials(HANDLE hFile);
-	HRESULT Ready_Animations();
-	//shared_ptr<CAnimation> Find_Animation(const wstring_t& strAnimTag);
+	HRESULT Add_Animation(const wstring_t& strAnimTag, shared_ptr<class CAnimation> pAnimation);
+	shared_ptr<class CAnimation> Find_Animation(const wstring_t& strAnimTag);
 
 public:
-	static shared_ptr<CModel> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, const char_t* pModelFilePath, const char_t* pAnimFilePath = nullptr);
+	static shared_ptr<CModel> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, const char_t* pModelFilePath);
 	virtual shared_ptr<CPrototype> Clone(void* pArg) override;
 };
 

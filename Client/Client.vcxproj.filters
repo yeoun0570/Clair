@@ -67,6 +67,18 @@
     <Filter Include="02.GameObjects\Characters\Verso\Hair_Verso">
       <UniqueIdentifier>{fdb7a1b8-e971-43b3-b381-bfb6457118cf}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02.GameObjects\Characters\Maelle">
+      <UniqueIdentifier>{a7504bba-63a8-4c52-a394-d28f7047d9bc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02.GameObjects\Characters\Maelle\Body_Maelle">
+      <UniqueIdentifier>{a6864dc8-47a8-4525-8bc1-68ef872fd1ae}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02.GameObjects\Characters\Maelle\Face_Maelle">
+      <UniqueIdentifier>{98e623ff-5340-49b9-87ce-3e42d64093f7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02.GameObjects\Characters\Maelle\Hair_Maelle">
+      <UniqueIdentifier>{9b9f64a8-caa7-47c7-a7de-f4e77229eca9}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="public\MainApp.h">
@@ -123,6 +135,18 @@
     <ClInclude Include="public\Verso_Hair.h">
       <Filter>02.GameObjects\Characters\Verso\Hair_Verso</Filter>
     </ClInclude>
+    <ClInclude Include="Public\Maelle.h">
+      <Filter>02.GameObjects\Characters\Maelle</Filter>
+    </ClInclude>
+    <ClInclude Include="Public\Maelle_Body.h">
+      <Filter>02.GameObjects\Characters\Maelle\Body_Maelle</Filter>
+    </ClInclude>
+    <ClInclude Include="Public\Maelle_Face.h">
+      <Filter>02.GameObjects\Characters\Maelle\Face_Maelle</Filter>
+    </ClInclude>
+    <ClInclude Include="Public\Maelle_Hair.h">
+      <Filter>02.GameObjects\Characters\Maelle\Hair_Maelle</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Private\MainApp.cpp">
@@ -166,6 +190,18 @@
     </ClCompile>
     <ClCompile Include="private\Verso_Hair.cpp">
       <Filter>02.GameObjects\Characters\Verso\Hair_Verso</Filter>
+    </ClCompile>
+    <ClCompile Include="Private\Maelle.cpp">
+      <Filter>02.GameObjects\Characters\Maelle</Filter>
+    </ClCompile>
+    <ClCompile Include="Private\Maelle_Body.cpp">
+      <Filter>02.GameObjects\Characters\Maelle\Body_Maelle</Filter>
+    </ClCompile>
+    <ClCompile Include="Private\Maelle_Face.cpp">
+      <Filter>02.GameObjects\Characters\Maelle\Face_Maelle</Filter>
+    </ClCompile>
+    <ClCompile Include="Private\Maelle_Hair.cpp">
+      <Filter>02.GameObjects\Characters\Maelle\Hair_Maelle</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

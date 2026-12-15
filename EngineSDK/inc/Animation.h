@@ -1,19 +1,22 @@
 #pragma once
 
-#include "Engine_Defines.h"
+#include "Component.h"
 
 NS_BEGIN(Engine)
 
-class CAnimation final
+class ENGINE_DLL CAnimation final : public CComponent
 {
 private:
-	CAnimation();
+	CAnimation(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
+	CAnimation(const CAnimation& Prototype);
 public:
 	~CAnimation() = default;
 
 public:
-	HRESULT Initialize(shared_ptr<class CModel> pModel, const aiAnimation* pAIAnimation);
+	HRESULT Initialize_Prototype(const char_t* pAnimFilePath);
+	virtual HRESULT Initialize(void* pArg) override;
 	bool_t Update_TransformationMatrices(const vector<shared_ptr<class CBone>>& Bones, bool_t isLoop, f32_t fTimeDelta);
+	HRESULT Bind_Bones(const vector<shared_ptr<class CBone>>& Bones);
 	void Reset();
 
 private:
@@ -26,11 +29,13 @@ private:
 	vector<shared_ptr<class CChannel>>		m_Channels;
 	vector<uint32_t>	m_iLeftKeyFrameIndices;
 
+	vector<int32_t>		m_BoneIndices;		/* 채널 i 가 움직일 뼈 번호 (모델에 없으면 -1) */
+
 
 
 public:
-	static shared_ptr<CAnimation> Create(shared_ptr<class CModel> pModel, const aiAnimation* pAIAnimation);
-	shared_ptr<CAnimation> Clone();
+	static shared_ptr<CAnimation> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, const char_t* pAnimFilePath);
+	virtual shared_ptr<CPrototype> Clone(void* pArg);
 
 };
 

@@ -32,6 +32,19 @@ public:
 	//HRESULT Initialize(const aiNode* pAINode, int32_t iParentBoneIndex);
 	HRESULT Initialize(HANDLE hFile);
 	void Update_CombinedTransformationMatrix(const vector<shared_ptr<class CBone>>& Bones);
+
+public:
+	matrix_t Get_TransformationMatrix() const {
+		return XMLoadFloat4x4(&m_TransformationMatrix);
+	}
+
+	const char_t* Get_Name() const {
+		return m_szName;
+	}
+
+	bool_t Is_Root() const {
+		return -1 == m_iParentBoneIndex;
+	}
 	
 private:
 	char_t				m_szName[MAX_PATH] = { };

@@ -16,6 +16,8 @@ struct Vertex_In
     float2 vTexcoord : TEXCOORD0;
     uint4  vBlendIndex : BLENDINDEX;
     float4 vBlendWeight: BLENDWEIGHT;
+    uint4 vBlendIndex2 : BLENDINDEX1;
+    float4 vBlendWeight2 : BLENDWEIGHT1;
 };
 
 struct Vertex_Out
@@ -33,7 +35,11 @@ Vertex_Out main(Vertex_In In)
     float4x4 BoneMatrix = g_BoneMatrices[In.vBlendIndex.x] * In.vBlendWeight.x +
         g_BoneMatrices[In.vBlendIndex.y] * In.vBlendWeight.y +
         g_BoneMatrices[In.vBlendIndex.z] * In.vBlendWeight.z +
-        g_BoneMatrices[In.vBlendIndex.w] * In.vBlendWeight.w;
+        g_BoneMatrices[In.vBlendIndex.w] * In.vBlendWeight.w +
+        g_BoneMatrices[In.vBlendIndex2.x] * In.vBlendWeight2.x +
+        g_BoneMatrices[In.vBlendIndex2.y] * In.vBlendWeight2.y +
+        g_BoneMatrices[In.vBlendIndex2.z] * In.vBlendWeight2.z +
+        g_BoneMatrices[In.vBlendIndex2.w] * In.vBlendWeight2.w;
     
     vector vPosition = mul(vector(In.vPosition, 1.f), BoneMatrix);
     vector vNormal = mul(vector(In.vNormal, 0.f), BoneMatrix);

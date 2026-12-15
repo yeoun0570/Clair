@@ -8,6 +8,14 @@
 #include "Monster.h"
 #include "Verso.h"
 #include "Verso_Body.h"
+#include "Verso_Face.h"
+#include "Verso_Hair.h"
+
+#include "Maelle.h"
+#include "Maelle_Body.h"
+#include "Maelle_Face.h"
+#include "Maelle_Hair.h"
+
 
 CLoader::CLoader(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: m_pDevice { pDevice }
@@ -42,7 +50,7 @@ HRESULT CLoader::Initialize(LEVEL eNextLevelID)
 
     InitializeCriticalSection(&m_CriticalSection);
 
-	/* 스레듸를 생성하낟. */
+	/* 스레드를 생성한다. */
     m_hThread = (HANDLE)_beginthreadex(nullptr, 0, ThreadMain, this, 0, nullptr);
     if (0 == m_hThread)
         return E_FAIL;
@@ -119,12 +127,15 @@ HRESULT CLoader::Loading_For_LogoLV()
 
 HRESULT CLoader::Loading_For_GamePlayLV()
 {
+#pragma region TEXTURE
     lstrcpy(m_szLoadingText, TEXT("텍스쳐를 로딩 중 입니다."));
     /* For.Prototype_Component_Texture_Terrain */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Texture_Terrain"),
         CTexture::Create(m_pDevice, m_pContext, TEXT("Bin/Resources/Textures/Terrain/Tile0.jpg"), 1))))
         return E_FAIL;
+#pragma endregion
 
+#pragma region MODEL
     lstrcpy(m_szLoadingText, TEXT("모델을 로딩 중 입니다."));
     /* For.Prototype_Component_VIBuffer_Terrain */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_VIBuffer_Terrain"),
@@ -143,6 +154,12 @@ HRESULT CLoader::Loading_For_GamePlayLV()
         return E_FAIL;
 
 
+
+    ///* For.Prototype_Component_Model_Verso_Skeleton */
+    //if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Verso_Skeleton"),
+    //    CModel::Create(m_pDevice, m_pContext, "Bin/Resources/Data/Characters/Verso/Skeleton.model"))))
+    //    return E_FAIL;
+
     /* For.Prototype_Component_Model_Verso_Body_Default */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Verso_Body_Default"),
         CModel::Create(m_pDevice, m_pContext, "Bin/Resources/Data/Characters/Verso/Outfits/Default.model"))))
@@ -159,9 +176,61 @@ HRESULT CLoader::Loading_For_GamePlayLV()
         return E_FAIL;
 
 
-    
-        
-    lstrcpy(m_szLoadingText, TEXT("정점셰이더을 로딩 중 입니다."));
+
+    /* For.Prototype_Component_Model_Maelle_Skeleton */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Maelle_Skeleton"),
+        CModel::Create(m_pDevice, m_pContext, "Bin/Resources/Data/Characters/Maelle/Skeleton.model"))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_Model_Maelle_Body_Default */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Maelle_Body_Default"),
+        CModel::Create(m_pDevice, m_pContext, "Bin/Resources/Data/Characters/Maelle/Outfits/Default.model"))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_Model_Maelle_Body_Bikini */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Maelle_Body_Bikini"),
+        CModel::Create(m_pDevice, m_pContext, "Bin/Resources/Data/Characters/Maelle/Outfits/bikini.model"))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_Model_Maelle_Face_Default */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Maelle_Face_Default"),
+        CModel::Create(m_pDevice, m_pContext, "Bin/Resources/Data/Characters/Maelle/Faces/Default.model"))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_Model_Maelle_Hair_Default */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Maelle_Hair_Default"),
+        CModel::Create(m_pDevice, m_pContext, "Bin/Resources/Data/Characters/Maelle/Hair/Default.model"))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_Model_Maelle_Hair_Clea */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Maelle_Hair_Clea"),
+        CModel::Create(m_pDevice, m_pContext, "Bin/Resources/Data/Characters/Maelle/Hair/clea.model"))))
+        return E_FAIL;
+#pragma endregion
+
+#pragma region ANIMAITION
+    lstrcpy(m_szLoadingText, TEXT("애니메이션을 로딩 중 입니다."));
+
+    /* For.Prototype_Component_Animation_Verso_Idle */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Animation_Verso_Idle"),
+        CAnimation::Create(m_pDevice, m_pContext, "Bin/Resources/Data/Characters/Verso/Animations/Verso_Idle_Base.anim"))))
+        return E_FAIL;
+
+
+    /* For.Prototype_Component_Animation_Maelle_Idle */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Animation_Maelle_Idle"),
+        CAnimation::Create(m_pDevice, m_pContext, "Bin/Resources/Data/Characters/Maelle/Animations/Maelle_Idle_Base.anim"))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_Animation_Maelle_Sprint_V2 */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Animation_Maelle_Sprint_V2"),
+        CAnimation::Create(m_pDevice, m_pContext, "Bin/Resources/Data/Characters/Maelle/Animations/Maelle_Sprint_V2.anim"))))
+        return E_FAIL;
+#pragma endregion
+
+#pragma region SHADER
+
+    lstrcpy(m_szLoadingText, TEXT("셰이더을 로딩 중 입니다."));
     /* For.Prototype_Component_VertexShader_Terrain */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_VertexShader_Terrain"),
         CVertexShader::Create(m_pDevice, m_pContext, TEXT("Bin/ShaderFiles/VertexShader/VS_PosNorTex.hlsl"), VTXNORTEX::Elements, VTXNORTEX::iNumElements, "main_terrain"))))
@@ -187,13 +256,15 @@ HRESULT CLoader::Loading_For_GamePlayLV()
         CPixelShader::Create(m_pDevice, m_pContext, TEXT("Bin/ShaderFiles/PixelShader/PS_Mesh.hlsl")))))
         return E_FAIL;
 
+#pragma endregion
 
-
-    
+#pragma region SOUND
 
     lstrcpy(m_szLoadingText, TEXT("사운드를 로딩 중 입니다."));
-    
 
+#pragma endregion
+
+#pragma region OBJECT
     lstrcpy(m_szLoadingText, TEXT("원형을 로딩 중 입니다."));
     /* For.Prototype_GameObject_Terrain */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Terrain"),
@@ -222,13 +293,40 @@ HRESULT CLoader::Loading_For_GamePlayLV()
 
     /* For.Prototype_GameObject_Verso_Face */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Verso_Face"),
-        CVerso_Body::Create(m_pDevice, m_pContext))))
+        CVerso_Face::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
     /* For.Prototype_GameObject_Verso_Hair */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Verso_Hair"),
-        CVerso_Body::Create(m_pDevice, m_pContext))))
+        CVerso_Hair::Create(m_pDevice, m_pContext))))
         return E_FAIL;
+
+
+
+
+
+    /* For.Prototype_GameObject_Maelle */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Maelle"),
+        CMaelle::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For.Prototype_GameObject_Maelle_Body */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Maelle_Body"),
+        CMaelle_Body::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For.Prototype_GameObject_Maelle_Face */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Maelle_Face"),
+        CMaelle_Face::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For.Prototype_GameObject_Maelle_Hair */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Maelle_Hair"),
+        CMaelle_Hair::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+#pragma endregion
+
+
 
     lstrcpy(m_szLoadingText, TEXT("로딩이 완료되었습니다."));
 

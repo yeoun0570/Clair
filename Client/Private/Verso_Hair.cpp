@@ -18,7 +18,7 @@ HRESULT CVerso_Hair::Initialize_Prototype()
 
 HRESULT CVerso_Hair::Initialize(void* pArg)
 {
-	auto		pDesc = static_cast<CVerso_Hair::HAIR_DESC*>(pArg);
+	auto		pDesc = static_cast<CVerso_Hair::VERSO_HAIR_DESC*>(pArg);
 
 	m_pParentState = pDesc->pParentState;
 
@@ -26,6 +26,9 @@ HRESULT CVerso_Hair::Initialize(void* pArg)
 		return E_FAIL;
 
 	if (FAILED(Ready_Components()))
+		return E_FAIL;
+
+	if (FAILED(m_pModelCom->Bind_Leader(pDesc->pLeaderModel)))
 		return E_FAIL;
 
 	return S_OK;
@@ -40,9 +43,10 @@ void CVerso_Hair::Update(f32_t fTimeDelta)
 {
 	__super::Update(fTimeDelta);
 
+	if (false == m_pModelCom->Play_Animation(fTimeDelta))
+		int a = 10;
+
 	__super::Compute_CombinedWorldMatrix(XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr()));
-
-
 }
 
 void CVerso_Hair::Late_Update(f32_t fTimeDelta)
@@ -85,7 +89,7 @@ HRESULT CVerso_Hair::Render()
 
 HRESULT CVerso_Hair::Ready_Components()
 {
-	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Verso_Hair"),
+	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Verso_Hair_Default"),
 		TEXT("Com_Model"), m_pModelCom)))
 		return E_FAIL;
 

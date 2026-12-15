@@ -18,7 +18,7 @@ HRESULT CVerso_Face::Initialize_Prototype()
 
 HRESULT CVerso_Face::Initialize(void* pArg)
 {
-	auto		pDesc = static_cast<CVerso_Face::FACE_DESC*>(pArg);
+	auto		pDesc = static_cast<CVerso_Face::VERSO_FACE_DESC*>(pArg);
 
 	m_pParentState = pDesc->pParentState;
 
@@ -28,7 +28,8 @@ HRESULT CVerso_Face::Initialize(void* pArg)
 	if (FAILED(Ready_Components()))
 		return E_FAIL;
 
-	m_pModelCom->Set_Animation(3, true);
+	if (FAILED(m_pModelCom->Bind_Leader(pDesc->pLeaderModel)))
+		return E_FAIL;
 
 	return S_OK;
 }
@@ -42,19 +43,10 @@ void CVerso_Face::Update(f32_t fTimeDelta)
 {
 	__super::Update(fTimeDelta);
 
-
-	if (*m_pParentState & CVerso::STATE::IDLE)
-		m_pModelCom->Set_Animation(3, true);
-
-	if (*m_pParentState & CVerso::STATE::WALK)
-		m_pModelCom->Set_Animation(4, true);
-
 	if (false == m_pModelCom->Play_Animation(fTimeDelta))
 		int a = 10;
 
 	__super::Compute_CombinedWorldMatrix(XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr()));
-
-
 }
 
 void CVerso_Face::Late_Update(f32_t fTimeDelta)
@@ -80,7 +72,7 @@ HRESULT CVerso_Face::Render()
 	for (uint32_t i = 0; i < iNumMeshes; i++)
 	{
 		if (FAILED(m_pModelCom->Bind_Material_PixelShader(i, aiTextureType_DIFFUSE, 0, 0)))
-			return E_FAIL;
+			continue;
 		if (FAILED(m_pModelCom->Bind_BoneMatrix_VertexShader(i, 2)))
 			return E_FAIL;
 
@@ -97,7 +89,7 @@ HRESULT CVerso_Face::Render()
 
 HRESULT CVerso_Face::Ready_Components()
 {
-	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Verso_Face"),
+	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Verso_Face_Default"),
 		TEXT("Com_Model"), m_pModelCom)))
 		return E_FAIL;
 

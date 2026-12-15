@@ -97,8 +97,10 @@ namespace Engine
 		XMFLOAT2			vTexcoord;
 		XMUINT4				vBlendIndex;
 		XMFLOAT4			vBlendWeight;		
+		XMUINT4				vBlendIndex2;
+		XMFLOAT4			vBlendWeight2;
 
-		static const unsigned int			   iNumElements = { 7 };
+		static const unsigned int			   iNumElements = { 9 };
 
 		static constexpr D3D11_INPUT_ELEMENT_DESC        Elements[iNumElements] = {
 			{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
@@ -108,6 +110,8 @@ namespace Engine
 			{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 48, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 			{ "BLENDINDEX", 0, DXGI_FORMAT_R32G32B32A32_UINT, 0, 56, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 			{ "BLENDWEIGHT", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 72, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+			{ "BLENDINDEX", 1, DXGI_FORMAT_R32G32B32A32_UINT, 0, 88, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+			{ "BLENDWEIGHT", 1, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 104, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		};
 	}VTXANIMMESH;
 
