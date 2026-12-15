@@ -124,6 +124,12 @@
     <Filter Include="01.Utility\04.Component\Model\Channel">
       <UniqueIdentifier>{cb90ce08-df97-4845-8481-c25fe659b6f6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="01.Utility\03.GameObject\ContainerObject">
+      <UniqueIdentifier>{02866439-d142-44e2-a321-5808ba82240c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="01.Utility\03.GameObject\ContainerObject\PartObject">
+      <UniqueIdentifier>{43c3349a-9dbd-4a44-84cb-ec475dd79142}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Public\Engine_Defines.h">
@@ -255,6 +261,12 @@
     <ClInclude Include="public\Channel.h">
       <Filter>01.Utility\04.Component\Model\Channel</Filter>
     </ClInclude>
+    <ClInclude Include="public\ContainerObject.h">
+      <Filter>01.Utility\03.GameObject\ContainerObject</Filter>
+    </ClInclude>
+    <ClInclude Include="public\PartObject.h">
+      <Filter>01.Utility\03.GameObject\ContainerObject\PartObject</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Private\Timer_Manager.cpp">
@@ -364,6 +376,12 @@
     </ClCompile>
     <ClCompile Include="private\Channel.cpp">
       <Filter>01.Utility\04.Component\Model\Channel</Filter>
+    </ClCompile>
+    <ClCompile Include="private\ContainerObject.cpp">
+      <Filter>01.Utility\03.GameObject\ContainerObject</Filter>
+    </ClCompile>
+    <ClCompile Include="private\PartObject.cpp">
+      <Filter>01.Utility\03.GameObject\ContainerObject\PartObject</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

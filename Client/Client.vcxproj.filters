@@ -52,6 +52,21 @@
     <Filter Include="02.GameObjects\Monster">
       <UniqueIdentifier>{7d5602c5-e694-4ec5-89ca-ef097f19421f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02.GameObjects\Characters">
+      <UniqueIdentifier>{b26109f7-c050-40c4-9bba-db15c83c634a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02.GameObjects\Characters\Verso">
+      <UniqueIdentifier>{aa94b3c7-c239-49fe-8b27-ef87c99d68ec}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02.GameObjects\Characters\Verso\Body_Verso">
+      <UniqueIdentifier>{8b30ea0e-9932-4ee9-ad27-7d2e8fd35996}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02.GameObjects\Characters\Verso\Face_Verso">
+      <UniqueIdentifier>{048444e4-3abd-4aa9-a3e8-d43907e02a65}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02.GameObjects\Characters\Verso\Hair_Verso">
+      <UniqueIdentifier>{fdb7a1b8-e971-43b3-b381-bfb6457118cf}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="public\MainApp.h">
@@ -96,6 +111,18 @@
     <ClInclude Include="Public\Monster.h">
       <Filter>02.GameObjects\Monster</Filter>
     </ClInclude>
+    <ClInclude Include="public\Verso.h">
+      <Filter>02.GameObjects\Characters\Verso</Filter>
+    </ClInclude>
+    <ClInclude Include="public\Verso_Body.h">
+      <Filter>02.GameObjects\Characters\Verso\Body_Verso</Filter>
+    </ClInclude>
+    <ClInclude Include="public\Verso_Face.h">
+      <Filter>02.GameObjects\Characters\Verso\Face_Verso</Filter>
+    </ClInclude>
+    <ClInclude Include="public\Verso_Hair.h">
+      <Filter>02.GameObjects\Characters\Verso\Hair_Verso</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Private\MainApp.cpp">
@@ -127,6 +154,18 @@
     </ClCompile>
     <ClCompile Include="Private\Monster.cpp">
       <Filter>02.GameObjects\Monster</Filter>
+    </ClCompile>
+    <ClCompile Include="private\Verso.cpp">
+      <Filter>02.GameObjects\Characters\Verso</Filter>
+    </ClCompile>
+    <ClCompile Include="private\Verso_Body.cpp">
+      <Filter>02.GameObjects\Characters\Verso\Body_Verso</Filter>
+    </ClCompile>
+    <ClCompile Include="private\Verso_Face.cpp">
+      <Filter>02.GameObjects\Characters\Verso\Face_Verso</Filter>
+    </ClCompile>
+    <ClCompile Include="private\Verso_Hair.cpp">
+      <Filter>02.GameObjects\Characters\Verso\Hair_Verso</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

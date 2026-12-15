@@ -29,8 +29,9 @@ public:
 	void Set_TransformationMatrix(fmatrix_t TransformationMatrix);
 
 public:
-	HRESULT Initialize(const aiNode* pAINode, int32_t iParentBoneIndex);
-	void Update_CombinedTransformationMatrix(const vector<shared_ptr<class CBone>>& Bones, fmatrix_t PreTransformMatrix);
+	//HRESULT Initialize(const aiNode* pAINode, int32_t iParentBoneIndex);
+	HRESULT Initialize(HANDLE hFile);
+	void Update_CombinedTransformationMatrix(const vector<shared_ptr<class CBone>>& Bones);
 	
 private:
 	char_t				m_szName[MAX_PATH] = { };
@@ -41,7 +42,8 @@ private:
 
 
 public:
-	static shared_ptr<CBone> Create(const aiNode* pAINode, int32_t iParentBoneIndex);
+	//static shared_ptr<CBone> Create(const aiNode* pAINode, int32_t iParentBoneIndex);
+	static shared_ptr<CBone> Create(HANDLE hFile);
 	shared_ptr<CBone> Clone();
 };
 

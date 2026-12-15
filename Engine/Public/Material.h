@@ -12,7 +12,7 @@ public:
 	~CMaterial() = default;
 
 public:
-	HRESULT Initialize(const aiMaterial* pAIMaterial, const char_t* pModelFilePath);
+	HRESULT Initialize(HANDLE hFile);
 	HRESULT Bind_PixelShader(aiTextureType eMaterialType, uint32_t iIndex, uint32_t iSlot);
 private:
 	ComPtr<ID3D11Device>			m_pDevice = { nullptr };
@@ -22,7 +22,7 @@ private:
 	vector<ComPtr<ID3D11ShaderResourceView>>		m_Materials[AI_TEXTURE_TYPE_MAX];	
 
 public:
-	static shared_ptr<CMaterial> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, const aiMaterial* pAIMaterial, const char_t* pModelFilePath);
+	static shared_ptr<CMaterial> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, HANDLE hFile);
 
 
 

@@ -103,7 +103,7 @@ void CConverter_Model::Ready_Bones(const aiNode* pAINode, int32_t iParentIndex, 
     strcpy_s(Bone.szName, pAINode->mName.C_Str());
     Bone.iParentIndex = iParentIndex;
 
-    /* CBone::Initialize 와 동일하게 전치한다. */
+    /* CBone::Initialize 와 동일하게 전치(XMMatrixTranspose)한다. */
     memcpy(&Bone.TransformationMatrix, &pAINode->mTransformation, sizeof(XMFLOAT4X4));
     XMStoreFloat4x4(&Bone.TransformationMatrix, XMMatrixTranspose(XMLoadFloat4x4(&Bone.TransformationMatrix)));
 

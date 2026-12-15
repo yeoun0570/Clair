@@ -6,65 +6,34 @@ CMaterial::CMaterial(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> p
 {
 }
 
-HRESULT CMaterial::Initialize(const aiMaterial* pAIMaterial, const char_t* pModelFilePath)
+HRESULT CMaterial::Initialize(HANDLE hFile)
 {
     for (uint32_t i = 0; i < AI_TEXTURE_TYPE_MAX; i++)
     {
-        uint32_t    iNumTextures = pAIMaterial->GetTextureCount(static_cast<aiTextureType>(i));
-        
+        uint32_t    iNumTextures = {};
+        if (!Read(hFile, iNumTextures))
+            return E_FAIL;
+
         for (uint32_t j = 0; j < iNumTextures; j++)
         {
-            aiString        strTextureFilePath = {};
-
-            if (FAILED(pAIMaterial->GetTexture(static_cast<aiTextureType>(i), j, &strTextureFilePath)))
+            char_t      szFullPath[MAX_PATH] = { "" };
+            if (!Read_Name(hFile, szFullPath))
                 return E_FAIL;
 
-            char_t          szDrive[MAX_PATH] = { "" };
-            char_t          szDir[MAX_PATH] = { "" };
-            char_t          szTexDrive[MAX_PATH] = { "" };
-            char_t          szTexDir[MAX_PATH] = { "" };
-            char_t          szFileName[MAX_PATH] = { "" };
-            char_t          szEXT[MAX_PATH] = { "" };
+            /* 확장자만 추출 */
+            char_t      szEXT[MAX_PATH] = { "" };
+            _splitpath_s(szFullPath, nullptr, 0, nullptr, 0, nullptr, 0, szEXT, MAX_PATH);
 
-            _splitpath_s(pModelFilePath, szDrive, MAX_PATH, szDir, MAX_PATH, nullptr, 0, nullptr, 0);
-            _splitpath_s(strTextureFilePath.C_Str(), szTexDrive, MAX_PATH, szTexDir, MAX_PATH, szFileName, MAX_PATH, szEXT, MAX_PATH);
-
-            char_t          szFullPath[MAX_PATH] = { "" };
-
-            /* 1순위 : FBX 폴더 + 텍스처에 적힌 상대 경로 (예: ..\..\Textures\Verso\xxx.png) */
-            if ('\0' == szTexDrive[0])
-            {
-                strcpy_s(szFullPath, szDrive);
-                strcat_s(szFullPath, szDir);
-                strcat_s(szFullPath, szTexDir);
-                strcat_s(szFullPath, szFileName);
-                strcat_s(szFullPath, szEXT);
-            }
-
-            /* 2순위 : 파일이 없으면 FBX 폴더 + 파일 이름만 (기존 방식) */
-            if ('\0' == szFullPath[0] ||
-                INVALID_FILE_ATTRIBUTES == GetFileAttributesA(szFullPath))
-            {
-                strcpy_s(szFullPath, szDrive);
-                strcat_s(szFullPath, szDir);
-                strcat_s(szFullPath, szFileName);
-                strcat_s(szFullPath, szEXT);
-            }
-
-            wchar_t         szPerfectPath[MAX_PATH] = { TEXT("") };
-
-            MultiByteToWideChar(CP_ACP, 0, szFullPath, strlen(szFullPath), szPerfectPath, MAX_PATH);
+            wchar_t     szPerfectPath[MAX_PATH] = { TEXT("") };
+            MultiByteToWideChar(CP_ACP, 0, szFullPath, static_cast<int>(strlen(szFullPath)), szPerfectPath, MAX_PATH);
 
             HRESULT     hr = {};
+            ComPtr<ID3D11ShaderResourceView>    pSRV = { nullptr };
 
-            ComPtr<ID3D11ShaderResourceView>        pSRV = { nullptr };
-
-            if (false == strcmp(szEXT, ".dds"))
+            if (0 == strcmp(szEXT, ".dds"))
                 hr = CreateDDSTextureFromFile(m_pDevice.Get(), szPerfectPath, nullptr, &pSRV);
-
-            else if (false == strcmp(szEXT, ".tga"))
+            else if (0 == strcmp(szEXT, ".tga"))
                 hr = E_FAIL;
-
             else
                 hr = CreateWICTextureFromFile(m_pDevice.Get(), szPerfectPath, nullptr, &pSRV);
 
@@ -85,12 +54,11 @@ HRESULT CMaterial::Bind_PixelShader(aiTextureType eMaterialType, uint32_t iIndex
     return S_OK;
 }
 
-shared_ptr<CMaterial> CMaterial::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, const aiMaterial* pAIMaterial, const char_t* pModelFilePath)
+shared_ptr<CMaterial> CMaterial::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, HANDLE hFile)
 {
-
     auto    pInstance = shared_ptr<CMaterial>(new CMaterial(pDevice, pContext));
 
-    if (FAILED(pInstance->Initialize(pAIMaterial, pModelFilePath)))
+    if (FAILED(pInstance->Initialize(hFile)))
     {
         MSG_BOX("Failed to Created : CMaterial");
         pInstance.reset();

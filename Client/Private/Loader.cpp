@@ -6,6 +6,8 @@
 #include "BackGround.h"
 #include "Terrain.h"
 #include "Monster.h"
+#include "Verso.h"
+#include "Verso_Body.h"
 
 CLoader::CLoader(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: m_pDevice { pDevice }
@@ -129,29 +131,31 @@ HRESULT CLoader::Loading_For_GamePlayLV()
         CVIBuffer_Terrain::Create(m_pDevice, m_pContext, TEXT("Bin/Resources/Textures/Terrain/Height.bmp")))))
         return E_FAIL;
 
-    matrix_t        PreTransformMatrix = XMMatrixIdentity();
-
     /* For.Prototype_Component_Model_Fiona */
-    PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f));
-
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Fiona"),
-        CModel::Create(m_pDevice, m_pContext, MODEL::ANIM, "Bin/Resources/Models/Fiona/Fiona.fbx", PreTransformMatrix))))
+        CModel::Create(m_pDevice, m_pContext, "Bin/Resources/Data/Tests/Fiona.model"))))
         return E_FAIL;
 
 
     /* For.Prototype_Component_Model_ForkLift */
-    PreTransformMatrix = XMMatrixScaling(0.01f, 0.01f, 0.01f) * XMMatrixRotationY(XMConvertToRadians(180.f));
-
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_ForkLift"),
-        CModel::Create(m_pDevice, m_pContext, MODEL::NONANIM, "Bin/Resources/Models/ForkLift/ForkLift.fbx", PreTransformMatrix))))
+        CModel::Create(m_pDevice, m_pContext, "Bin/Resources/Data/Tests/ForkLift.model"))))
         return E_FAIL;
 
 
-    /* For.Prototype_Component_Model_Verso */
-    PreTransformMatrix = XMMatrixIdentity();
+    /* For.Prototype_Component_Model_Verso_Body_Default */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Verso_Body_Default"),
+        CModel::Create(m_pDevice, m_pContext, "Bin/Resources/Data/Characters/Verso/Outfits/Default.model"))))
+        return E_FAIL;
 
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Verso"),
-        CModel::Create(m_pDevice, m_pContext, MODEL::ANIM, "Bin/Resources/Models/Characters/Verso/Outfits/Default.fbx", PreTransformMatrix))))
+    /* For.Prototype_Component_Model_Verso_Face_Default */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Verso_Face_Default"),
+        CModel::Create(m_pDevice, m_pContext, "Bin/Resources/Data/Characters/Verso/Faces/Default.model"))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_Model_Verso_Hair_Default */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Verso_Hair_Default"),
+        CModel::Create(m_pDevice, m_pContext, "Bin/Resources/Data/Characters/Verso/Hair/Default.model"))))
         return E_FAIL;
 
 
@@ -204,6 +208,26 @@ HRESULT CLoader::Loading_For_GamePlayLV()
     /* For.Prototype_GameObject_Monster */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Monster"),
         CMonster::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For.Prototype_GameObject_Verso */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Verso"),
+        CVerso::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For.Prototype_GameObject_Verso_Body */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Verso_Body"),
+        CVerso_Body::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For.Prototype_GameObject_Verso_Face */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Verso_Face"),
+        CVerso_Body::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For.Prototype_GameObject_Verso_Hair */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Verso_Hair"),
+        CVerso_Body::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
     lstrcpy(m_szLoadingText, TEXT("로딩이 완료되었습니다."));
