@@ -29,9 +29,11 @@ public:
 
 private:
 	uint32_t				m_iState = { };
+	shared_ptr<CModel>		m_pSkeletonCom = { nullptr };	/* 리더 : 애니메이션은 여기서만 재생 */
 
 private:
 	HRESULT Ready_Components();
+	HRESULT Ready_Animations();
 	HRESULT Ready_PartObjects();
 	HRESULT Bind_Shader_Resources();
 	HRESULT Release_Shader_Resources();

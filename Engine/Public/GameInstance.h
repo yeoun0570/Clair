@@ -19,6 +19,7 @@
 #include "Sampler_Manager.h"
 #include "VIBuffer_Terrain.h"
 #include "Prototype_Manager.h"
+#include "Animation.h"
 
 NS_BEGIN(Engine)
 

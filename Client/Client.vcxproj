@@ -150,6 +150,10 @@
     <ClInclude Include="Public\Level_Loading.h" />
     <ClInclude Include="public\Level_Logo.h" />
     <ClInclude Include="public\Loader.h" />
+    <ClInclude Include="Public\Maelle.h" />
+    <ClInclude Include="Public\Maelle_Body.h" />
+    <ClInclude Include="Public\Maelle_Face.h" />
+    <ClInclude Include="Public\Maelle_Hair.h" />
     <ClInclude Include="public\MainApp.h" />
     <ClInclude Include="Public\Monster.h" />
     <ClInclude Include="Public\Terrain.h" />
@@ -168,6 +172,10 @@
     <ClCompile Include="Private\Level_Loading.cpp" />
     <ClCompile Include="Private\Level_Logo.cpp" />
     <ClCompile Include="private\Loader.cpp" />
+    <ClCompile Include="Private\Maelle.cpp" />
+    <ClCompile Include="Private\Maelle_Body.cpp" />
+    <ClCompile Include="Private\Maelle_Face.cpp" />
+    <ClCompile Include="Private\Maelle_Hair.cpp" />
     <ClCompile Include="Private\MainApp.cpp" />
     <ClCompile Include="Private\Monster.cpp" />
     <ClCompile Include="Private\Terrain.cpp" />

@@ -14,6 +14,9 @@ bool_t CConverter_Model::Convert_Model(const char* pFilePath, const char* pSaveP
     if (MODEL::NONANIM == eType)
         iFlag |= aiProcess_PreTransformVertices;
 
+    /* aiProcess_LimitBoneWeights 의 한도를 4(기본값) → 8 로 바꾼다. ReadFile 보다 먼저 설정해야 적용된다. */
+    Importer.SetPropertyInteger(AI_CONFIG_PP_LBW_MAX_WEIGHTS, 8);
+
     const aiScene* pAIScene = Importer.ReadFile(pFilePath, iFlag);
     if (nullptr == pAIScene)
     {
@@ -191,23 +194,42 @@ bool_t CConverter_Model::Write_Mesh_ForAnim(HANDLE hFile, const aiMesh* pAIMesh,
                 Vertex.vBlendIndex.x = i;
                 Vertex.vBlendWeight.x = fWeight;
             }
-
             else if (0 == Vertex.vBlendWeight.y)
             {
                 Vertex.vBlendIndex.y = i;
                 Vertex.vBlendWeight.y = fWeight;
             }
-
             else if (0 == Vertex.vBlendWeight.z)
             {
                 Vertex.vBlendIndex.z = i;
                 Vertex.vBlendWeight.z = fWeight;
             }
-
-            else
+            else if (0 == Vertex.vBlendWeight.w)
             {
                 Vertex.vBlendIndex.w = i;
                 Vertex.vBlendWeight.w = fWeight;
+            }
+
+            /* 5~8번째 */
+            else if (0 == Vertex.vBlendWeight2.x)
+            {
+                Vertex.vBlendIndex2.x = i;
+                Vertex.vBlendWeight2.x = fWeight;
+            }
+            else if (0 == Vertex.vBlendWeight2.y)
+            {
+                Vertex.vBlendIndex2.y = i;
+                Vertex.vBlendWeight2.y = fWeight;
+            }
+            else if (0 == Vertex.vBlendWeight2.z)
+            {
+                Vertex.vBlendIndex2.z = i;
+                Vertex.vBlendWeight2.z = fWeight;
+            }
+            else
+            {
+                Vertex.vBlendIndex2.w = i;
+                Vertex.vBlendWeight2.w = fWeight;
             }
         }
     }

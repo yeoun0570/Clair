@@ -98,33 +98,49 @@ HRESULT CVerso::Render()
 
 HRESULT CVerso::Ready_Components()
 {
+	//if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Verso_Skeleton"),
+	//	TEXT("Com_Skeleton"), m_pSkeletonCom)))
+	//	return E_FAIL;
+
+	return S_OK;
+}
+
+HRESULT CVerso::Ready_Animations()
+{
+	/* 애니메이션 : Loader 가 준비한 원형을 복제해서, 내 모델의 뼈에 연결한다. */
+	auto	pIdle = dynamic_pointer_cast<CAnimation>(CGameInstance::Get().Clone_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Animation_Verso_Idle")));
+	if (FAILED(m_pSkeletonCom->Add_Animation(TEXT("Idle"), pIdle)))
+		return E_FAIL;
 
 	return S_OK;
 }
 
 HRESULT CVerso::Ready_PartObjects()
 {
-	CVerso_Body::BODY_DESC		BodyDesc{};
+	CVerso_Body::VERSO_BODY_DESC		BodyDesc{};
 	BodyDesc.pParentTransformCom = m_pTransformCom;
 	BodyDesc.pParentState = &m_iState;
+	BodyDesc.pLeaderModel = m_pSkeletonCom;
 
-	if (FAILED(__super::Add_PartObject(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Body_Verso"),
+	if (FAILED(__super::Add_PartObject(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Verso_Body"),
 		TEXT("Part_Body"), &BodyDesc)))
 		return E_FAIL;
 
-	CVerso_Face::FACE_DESC		FaceDesc{};
+	CVerso_Face::VERSO_FACE_DESC		FaceDesc{};
 	FaceDesc.pParentTransformCom = m_pTransformCom;
 	FaceDesc.pParentState = &m_iState;
+	FaceDesc.pLeaderModel = m_pSkeletonCom;
 
-	if (FAILED(__super::Add_PartObject(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Face_Verso"),
+	if (FAILED(__super::Add_PartObject(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Verso_Face"),
 		TEXT("Part_Face"), &FaceDesc)))
 		return E_FAIL;
 
-	CVerso_Hair::HAIR_DESC		HairDesc{};
+	CVerso_Hair::VERSO_HAIR_DESC		HairDesc{};
 	HairDesc.pParentTransformCom = m_pTransformCom;
 	HairDesc.pParentState = &m_iState;
+	HairDesc.pLeaderModel = m_pSkeletonCom;
 
-	if (FAILED(__super::Add_PartObject(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Hair_Verso"),
+	if (FAILED(__super::Add_PartObject(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Verso_Hair"),
 		TEXT("Part_Hair"), &HairDesc)))
 		return E_FAIL;
 

@@ -49,6 +49,9 @@ HRESULT CMaterial::Initialize(HANDLE hFile)
 
 HRESULT CMaterial::Bind_PixelShader(aiTextureType eMaterialType, uint32_t iIndex, uint32_t iSlot)
 {
+    if (iIndex >= m_Materials[eMaterialType].size())
+        return E_FAIL;
+
     m_pContext->PSSetShaderResources(iSlot, 1, m_Materials[eMaterialType][iIndex].GetAddressOf());
     
     return S_OK;

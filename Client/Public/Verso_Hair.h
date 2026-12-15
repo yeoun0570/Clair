@@ -17,8 +17,9 @@ public:
 	typedef struct tagBodyDesc : public CPartObject::PARTOBJECT_DESC
 	{
 		uint32_t* pParentState = { nullptr };
+		shared_ptr<CModel> pLeaderModel = { nullptr };
 
-	}HAIR_DESC;
+	}VERSO_HAIR_DESC;
 private:
 	CVerso_Hair(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
 public:

@@ -77,9 +77,14 @@ HRESULT CLevel_GamePlay::Ready_Layer_Camera(const wstring_t& strLayerTag)
 
 HRESULT CLevel_GamePlay::Ready_Layer_Characters(const wstring_t& strLayerTag)
 {
-    if (FAILED(CGameInstance::Get().Add_GameObject(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Verso"),
+    //if (FAILED(CGameInstance::Get().Add_GameObject(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Verso"),
+    //    ETOUI(LEVEL::GAMEPLAY), strLayerTag)))
+    //    return E_FAIL;
+
+    if (FAILED(CGameInstance::Get().Add_GameObject(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Maelle"),
         ETOUI(LEVEL::GAMEPLAY), strLayerTag)))
         return E_FAIL;
+
 
     return S_OK;
 }

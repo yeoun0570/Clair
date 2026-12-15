@@ -18,7 +18,7 @@ HRESULT CVerso_Body::Initialize_Prototype()
 
 HRESULT CVerso_Body::Initialize(void* pArg)
 {
-	auto		pDesc = static_cast<CVerso_Body::BODY_DESC*>(pArg);
+	auto		pDesc = static_cast<CVerso_Body::VERSO_BODY_DESC*>(pArg);
 
 	m_pParentState = pDesc->pParentState;
 
@@ -28,7 +28,8 @@ HRESULT CVerso_Body::Initialize(void* pArg)
 	if (FAILED(Ready_Components()))
 		return E_FAIL;
 
-	m_pModelCom->Set_Animation(3, true);
+	if (FAILED(m_pModelCom->Bind_Leader(pDesc->pLeaderModel)))
+		return E_FAIL;
 
 	return S_OK;
 }
@@ -41,13 +42,6 @@ void CVerso_Body::Priority_Update(f32_t fTimeDelta)
 void CVerso_Body::Update(f32_t fTimeDelta)
 {
 	__super::Update(fTimeDelta);
-
-
-	if (*m_pParentState & CVerso::STATE::IDLE)
-		m_pModelCom->Set_Animation(3, true);
-
-	if (*m_pParentState & CVerso::STATE::WALK)
-		m_pModelCom->Set_Animation(4, true);
 
 	if (false == m_pModelCom->Play_Animation(fTimeDelta))
 		int a = 10;
@@ -97,7 +91,7 @@ HRESULT CVerso_Body::Render()
 
 HRESULT CVerso_Body::Ready_Components()
 {
-	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Verso_Body"),
+	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Verso_Body_Default"),
 		TEXT("Com_Model"), m_pModelCom)))
 		return E_FAIL;
 
