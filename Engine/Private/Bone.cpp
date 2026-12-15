@@ -10,27 +10,29 @@ void CBone::Set_TransformationMatrix(fmatrix_t TransformationMatrix)
         TransformationMatrix);
 }
 
-HRESULT CBone::Initialize(const aiNode* pAINode, int32_t iParentBoneIndex)
+HRESULT CBone::Initialize(HANDLE hFile)
 {
-    strcpy_s(m_szName, pAINode->mName.C_Str());
+    /* Converter의 Write_Bones 순서: 이름 → 부모 인덱스 → 행렬 */
+    if (!Read_Name(hFile, m_szName))
+        return E_FAIL;
 
-    memcpy(&m_TransformationMatrix, &pAINode->mTransformation, sizeof float4x4_t);
-    XMStoreFloat4x4(&m_TransformationMatrix,
-        XMMatrixTranspose(XMLoadFloat4x4(&m_TransformationMatrix)));
-    XMStoreFloat4x4(&m_CombinedTransformationMatrix,
-        XMMatrixIdentity());
+    if (!Read(hFile, m_iParentBoneIndex))
+        return E_FAIL;
 
-    m_iParentBoneIndex = iParentBoneIndex;
+    if (!Read(hFile, m_TransformationMatrix))
+        return E_FAIL;
 
-	return S_OK;
+    XMStoreFloat4x4(&m_CombinedTransformationMatrix, XMMatrixIdentity());
+
+    return S_OK;
 }
 
-void CBone::Update_CombinedTransformationMatrix(const vector<shared_ptr<class CBone>>& Bones, fmatrix_t PreTransformMatrix)
+void CBone::Update_CombinedTransformationMatrix(const vector<shared_ptr<class CBone>>& Bones)
 {
     if (-1 == m_iParentBoneIndex)
     {
         XMStoreFloat4x4(&m_CombinedTransformationMatrix,
-            XMLoadFloat4x4(&m_TransformationMatrix) * PreTransformMatrix);
+            XMLoadFloat4x4(&m_TransformationMatrix));
         return;
     }
         
@@ -39,11 +41,11 @@ void CBone::Update_CombinedTransformationMatrix(const vector<shared_ptr<class CB
         XMLoadFloat4x4(&Bones[m_iParentBoneIndex]->m_CombinedTransformationMatrix));
 }
 
-shared_ptr<CBone> CBone::Create(const aiNode* pAINode, int32_t iParentBoneIndex)
+shared_ptr<CBone> CBone::Create(HANDLE hFile)
 {
     auto    pInstance = shared_ptr<CBone>(new CBone());
 
-    if (FAILED(pInstance->Initialize(pAINode, iParentBoneIndex)))
+    if (FAILED(pInstance->Initialize(hFile)))
     {
         MSG_BOX("Failed to Created : CBone");
         pInstance.reset();

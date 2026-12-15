@@ -87,7 +87,7 @@ HRESULT CMonster::Render()
 
 HRESULT CMonster::Ready_Components()
 {
-	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Verso"),
+	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Fiona"),
 		TEXT("Com_Model"), m_pModelCom)))
 		return E_FAIL;	
 

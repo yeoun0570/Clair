@@ -23,7 +23,7 @@ public:
 	void Set_Animation(uint32_t iAnimIdx, bool_t iLoop = true);
 
 public:
-	virtual HRESULT Initialize_Prototype(MODEL eType, const char_t* pModelFilePath, fmatrix_t PreTransformMatrix);
+	virtual HRESULT Initialize_Prototype(const char_t* pModelFilePath, const char_t* pAnimFilePath = nullptr);
 	virtual HRESULT Initialize(void* pArg) override;
 
 	
@@ -36,9 +36,6 @@ public:
 	
 
 private:
-	const aiScene*				m_pAIScene = { nullptr };
-	Assimp::Importer			m_Importer = {};
-	float4x4_t					m_PreTransformMatrix = {};
 	MODEL						m_eType = {};
 
 private:
@@ -52,19 +49,20 @@ private:
 
 	bool_t									m_isAnimLoop = { false };
 	bool_t									m_isAnimFinished = { false };
-	int32_t								m_iCurrentAnimIndex = {-1};
+	int32_t									m_iCurrentAnimIndex = {-1};
 	uint32_t								m_iNumAnimations = {};	
 	vector<shared_ptr<class CAnimation>>	m_Animations;
-
-
+	//map<const wstring_t, shared_ptr<class CAnimation>>	m_Animations;
 
 public:
-	HRESULT Ready_Meshes(fmatrix_t PreTransformMatrix);
-	HRESULT Ready_Materials(const char_t* pModelFilePath);
-	HRESULT Ready_Bones(const aiNode* pAINode, int32_t iParentIndex = -1);
+	HRESULT Ready_Bones(HANDLE hFile);
+	HRESULT Ready_Meshes(MODEL eType, HANDLE hFile);
+	HRESULT Ready_Materials(HANDLE hFile);
 	HRESULT Ready_Animations();
+	//shared_ptr<CAnimation> Find_Animation(const wstring_t& strAnimTag);
+
 public:
-	static shared_ptr<CModel> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, MODEL eType, const char_t* pModelFilePath, fmatrix_t PreTransformMatrix);
+	static shared_ptr<CModel> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, const char_t* pModelFilePath, const char_t* pAnimFilePath = nullptr);
 	virtual shared_ptr<CPrototype> Clone(void* pArg) override;
 };
 

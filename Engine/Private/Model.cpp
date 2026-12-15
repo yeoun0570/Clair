@@ -17,7 +17,6 @@ CModel::CModel(const CModel& Prototype)
     , m_Meshes { Prototype.m_Meshes }
     , m_iNumMaterials{ Prototype.m_iNumMaterials }
     , m_Materials{ Prototype.m_Materials }
-    , m_PreTransformMatrix { Prototype.m_PreTransformMatrix }
    // , m_Bones{ Prototype.m_Bones }
     , m_iNumAnimations { Prototype.m_iNumAnimations } 
     // , m_Animations { Prototype.m_Animations }
@@ -57,30 +56,66 @@ void CModel::Set_Animation(uint32_t iAnimIdx, bool_t iLoop)
     m_Animations[m_iCurrentAnimIndex]->Reset();
 }
 
-HRESULT CModel::Initialize_Prototype(MODEL eType, const char_t* pModelFilePath, fmatrix_t PreTransformMatrix)
+HRESULT CModel::Initialize_Prototype(const char_t* pModelFilePath, const char_t* pAnimFilePath)
 {
-    m_eType = eType;
+    /* 1. 모델 파일 개방 */
+    HANDLE  hFile = CreateFileA(pModelFilePath,
+        GENERIC_READ,
+        NULL,
+        NULL,
+        OPEN_EXISTING,
+        FILE_ATTRIBUTE_NORMAL,
+        NULL);
 
-    uint32_t        iFlag = aiProcess_ConvertToLeftHanded | aiProcessPreset_TargetRealtime_Fast;
-
-    if (MODEL::NONANIM == m_eType)
-        iFlag |= aiProcess_PreTransformVertices;
-
-    m_pAIScene = m_Importer.ReadFile(pModelFilePath, iFlag);
-    if (nullptr == m_pAIScene)
+    if (hFile == INVALID_HANDLE_VALUE)
+    {
+        MSG_BOX("File Read Failed : Model");
         return E_FAIL;
+    }
 
-    XMStoreFloat4x4(&m_PreTransformMatrix, PreTransformMatrix);
+    /* 2-1. 모델 읽기 순서 : Coverter와 똑같이(크기로 읽으니까 순서 같아야 됨) 헤더 → 뼈 → 메시 → 재질 순서대로 */
 
-    if (FAILED(Ready_Bones(m_pAIScene->mRootNode)))
+     /* [헤더] */
+    char_t      szMagic[4] = {};
+    uint32_t    iVersion = {};
+    uint32_t    iType = {};
+
+    if (!Read_Bytes(hFile, szMagic, sizeof szMagic) ||
+        !Read(hFile, iVersion) ||
+        !Read(hFile, iType))
+    {
+        CloseHandle(hFile);
         return E_FAIL;
+    }
 
-    if (FAILED(Ready_Meshes(PreTransformMatrix)))
+    m_eType = static_cast<MODEL>(iType);
+
+    /* [뼈] */
+    if (FAILED(Ready_Bones(hFile)))
+    {
+        CloseHandle(hFile);
         return E_FAIL;
+    }
 
-    if (FAILED(Ready_Materials(pModelFilePath)))
+    /* [메시] */
+    if (FAILED(Ready_Meshes(m_eType, hFile)))
+    {
+        CloseHandle(hFile);
         return E_FAIL;
+    }
+    
+    /* [재질] */
+    if (FAILED(Ready_Materials(hFile)))
+    {
+        CloseHandle(hFile);
+        return E_FAIL;
+    }
 
+    /* 3. 모델 파일 소멸 */
+    CloseHandle(hFile);
+
+
+    /*애니메이션 파일 개방(예정)*/
     if (FAILED(Ready_Animations()))
         return E_FAIL;
 
@@ -98,7 +133,7 @@ bool_t CModel::Play_Animation(f32_t fTimeDelta)
     if (m_Animations.empty() || m_iCurrentAnimIndex < 0)
     {
         for (auto& pBone : m_Bones)
-            pBone->Update_CombinedTransformationMatrix(m_Bones, XMLoadFloat4x4(&m_PreTransformMatrix));
+            pBone->Update_CombinedTransformationMatrix(m_Bones);
         return false;
     }
 
@@ -110,7 +145,7 @@ bool_t CModel::Play_Animation(f32_t fTimeDelta)
     for (auto& pBone : m_Bones)
     {
         if (nullptr != pBone)
-            pBone->Update_CombinedTransformationMatrix(m_Bones, XMLoadFloat4x4(&m_PreTransformMatrix));
+            pBone->Update_CombinedTransformationMatrix(m_Bones);
     }
 
     return !m_isAnimFinished;
@@ -145,18 +180,38 @@ HRESULT CModel::Bind_BoneMatrix_VertexShader(uint32_t iMeshIndex, uint32_t iSlot
     return m_Meshes[iMeshIndex]->Bind_BoneMatrix_VertexShader(m_Bones, iSlot);    
 }
 
-HRESULT CModel::Ready_Meshes(fmatrix_t PreTransformMatrix)
+HRESULT CModel::Ready_Bones(HANDLE hFile)
 {
-    m_iNumMeshes = m_pAIScene->mNumMeshes;
+    uint32_t    iNumBones = {};
+    if (!Read(hFile, iNumBones))     // Write_Bones의 첫 줄: 뼈 개수
+        return E_FAIL;
+
+    m_Bones.reserve(iNumBones);
+
+    for (uint32_t i = 0; i < iNumBones; ++i)
+    {
+        auto    pBone = CBone::Create(hFile);   // 이름, 부모 인덱스, 행렬을 하나씩 이어서 읽음
+        if (nullptr == pBone)
+            return E_FAIL;
+
+        m_Bones.push_back(pBone);
+    }
+
+    return S_OK;
+}
+
+HRESULT CModel::Ready_Meshes(MODEL eType, HANDLE hFile)
+{
+    if (!Read(hFile, m_iNumMeshes))
+        return E_FAIL;
 
     m_Meshes.reserve(m_iNumMeshes);
 
     for (uint32_t i = 0; i < m_iNumMeshes; i++)
     {
-        auto        pMesh = CMesh::Create(m_pDevice, m_pContext, m_eType, dynamic_pointer_cast<CModel>(shared_from_this()), m_pAIScene->mMeshes[i], PreTransformMatrix);
+        auto        pMesh = CMesh::Create(m_pDevice, m_pContext, eType, hFile);
         if (nullptr == pMesh)
             return E_FAIL;
-
         
         m_Meshes.push_back(pMesh);
         
@@ -166,13 +221,14 @@ HRESULT CModel::Ready_Meshes(fmatrix_t PreTransformMatrix)
     return S_OK;
 }
 
-HRESULT CModel::Ready_Materials(const char_t* pModelFilePath)
+HRESULT CModel::Ready_Materials(HANDLE hFile)
 {
-    m_iNumMaterials = m_pAIScene->mNumMaterials;
+    if (!Read(hFile, m_iNumMaterials))
+        return E_FAIL;
 
     for (uint32_t i = 0; i < m_iNumMaterials; i++)
     {
-        auto    pMaterial = CMaterial::Create(m_pDevice, m_pContext, m_pAIScene->mMaterials[i], pModelFilePath);
+        auto    pMaterial = CMaterial::Create(m_pDevice, m_pContext, hFile);
         if (nullptr == pMaterial)
             return E_FAIL;
 
@@ -182,43 +238,37 @@ HRESULT CModel::Ready_Materials(const char_t* pModelFilePath)
     return S_OK;
 }
 
-HRESULT CModel::Ready_Bones(const aiNode* pAINode, int32_t iParentIndex)
-{
-    auto        pBone = CBone::Create(pAINode, iParentIndex);
-    if (nullptr == pBone)
-        return E_FAIL;
-
-    m_Bones.push_back(pBone);
-
-    int32_t iBoneIndex = m_Bones.size() - 1;
-
-    for (uint32_t i = 0; i < pAINode->mNumChildren; ++i)
-        Ready_Bones(pAINode->mChildren[i], iBoneIndex);
-
-    return S_OK;
-}
-
 HRESULT CModel::Ready_Animations()
 {
-    m_iNumAnimations = m_pAIScene->mNumAnimations;
+    //m_iNumAnimations = m_pAIScene->mNumAnimations;
 
-    for (uint32_t i = 0; i < m_iNumAnimations; i++)
-    {
-        auto        pAnim = CAnimation::Create(dynamic_pointer_cast<CModel>(shared_from_this()), m_pAIScene->mAnimations[i]);
-        if (nullptr == pAnim)
-            return E_FAIL;
-
-        m_Animations.push_back(pAnim);
-    }   
-
+    //for (uint32_t i = 0; i < m_iNumAnimations; i++)
+    //{
+    //    auto        pAnim = CAnimation::Create(dynamic_pointer_cast<CModel>(shared_from_this()), m_pAIScene->mAnimations[i]);
+    //    if (nullptr == pAnim)
+    //        return E_FAIL;
+    //
+    //    m_Animations.push_back(pAnim);
+    //}   
+    
     return S_OK;
 }
 
-shared_ptr<CModel> CModel::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, MODEL eType, const char_t* pModelFilePath, fmatrix_t PreTransformMatrix)
+//shared_ptr<CAnimation> CModel::Find_Animation(const wstring_t& strAnimTag)
+//{
+//    auto    iter = m_Animations.find(strAnimTag);
+//    if (iter == m_Animations.end())
+//        return nullptr;
+//
+//    return iter->second;
+//}
+
+
+shared_ptr<CModel> CModel::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, const char_t* pModelFilePath, const char_t* pAnimFilePath)
 {
     auto    pInstance = shared_ptr<CModel>(new CModel(pDevice, pContext));
 
-    if (FAILED(pInstance->Initialize_Prototype(eType, pModelFilePath, PreTransformMatrix)))
+    if (FAILED(pInstance->Initialize_Prototype(pModelFilePath, pAnimFilePath)))
     {
         MSG_BOX("Failed to Created : CModel");
         pInstance.reset();
@@ -226,7 +276,6 @@ shared_ptr<CModel> CModel::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11Dev
 
     return pInstance;
 }
-
 
 shared_ptr<CPrototype> CModel::Clone(void* pArg)
 {

@@ -153,6 +153,10 @@
     <ClInclude Include="public\MainApp.h" />
     <ClInclude Include="Public\Monster.h" />
     <ClInclude Include="Public\Terrain.h" />
+    <ClInclude Include="public\Verso.h" />
+    <ClInclude Include="public\Verso_Body.h" />
+    <ClInclude Include="public\Verso_Face.h" />
+    <ClInclude Include="public\Verso_Hair.h" />
     <ClInclude Include="Resource.h" />
     <ClInclude Include="targetver.h" />
   </ItemGroup>
@@ -167,6 +171,10 @@
     <ClCompile Include="Private\MainApp.cpp" />
     <ClCompile Include="Private\Monster.cpp" />
     <ClCompile Include="Private\Terrain.cpp" />
+    <ClCompile Include="private\Verso.cpp" />
+    <ClCompile Include="private\Verso_Body.cpp" />
+    <ClCompile Include="private\Verso_Face.cpp" />
+    <ClCompile Include="private\Verso_Hair.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Client.rc" />
