@@ -43,6 +43,19 @@ int32_t CModel::Get_BoneIndex(const char_t* pBoneName)
     return iBoneIndex;
 }
 
+const float4x4_t* CModel::Get_CombinedTransformationMatrix(const char_t* pBoneName) const
+{
+    auto    iter = find_if(m_Bones.begin(), m_Bones.end(), [&](shared_ptr<CBone> pBone)->bool_t {
+        return pBone->Compare_Name(pBoneName);
+        });
+
+    if (iter == m_Bones.end())
+        return nullptr;
+
+    return (*iter)->Get_CombinedTransformationMatrixPtr();
+}
+
+
 void CModel::Set_Animation(const wstring_t& strAnimTag, bool_t iLoop)
 {
     auto    pAnimation = Find_Animation(strAnimTag);

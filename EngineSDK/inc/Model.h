@@ -18,6 +18,7 @@ public:
 	}
 
 	int32_t Get_BoneIndex(const char_t* pBoneName);
+	const float4x4_t* Get_CombinedTransformationMatrix(const char_t* pBoneName) const;
 
 public:
 	void Set_Animation(const wstring_t& strAnimTag, bool_t iLoop = true);

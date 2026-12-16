@@ -26,6 +26,11 @@ public:
 	matrix_t Get_CombinedTransformationMatrix() const {
 		return XMLoadFloat4x4(&m_CombinedTransformationMatrix);
 	}
+
+	const float4x4_t* Get_CombinedTransformationMatrixPtr() const {
+		return &m_CombinedTransformationMatrix;
+	}
+
 	void Set_TransformationMatrix(fmatrix_t TransformationMatrix);
 
 public:
