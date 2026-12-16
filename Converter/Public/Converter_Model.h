@@ -9,7 +9,7 @@ public:
 	~CConverter_Model() = default;
 
 public:
-	bool_t Convert_Model(const char* pFilePath, const char* pSavePath, MODEL eType, fmatrix_t PreTransformMatrix = XMMatrixIdentity());
+	bool_t Convert_Model(const char* pFilePath, const char* pSavePath, MODEL eType, fmatrix_t PreTransformMatrix = XMMatrixIdentity(), const char* pRootRefFilePath = nullptr);
 
 private:
 #pragma region BONE

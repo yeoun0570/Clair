@@ -4,7 +4,7 @@ CConverter_Model::CConverter_Model()
 {
 }
 
-bool_t CConverter_Model::Convert_Model(const char* pFilePath, const char* pSavePath, MODEL eType, fmatrix_t PreTransformMatrix)
+bool_t CConverter_Model::Convert_Model(const char* pFilePath, const char* pSavePath, MODEL eType, fmatrix_t PreTransformMatrix, const char* pRootRefFilePath)
 {
     Assimp::Importer    Importer;
 
@@ -58,6 +58,25 @@ bool_t CConverter_Model::Convert_Model(const char* pFilePath, const char* pSaveP
     /* [뼈] */
     vector<BONE_DATA>   Bones;
     Ready_Bones(pAIScene->mRootNode, -1, Bones);
+
+    /* [루트 보정] 메시 없는 Skeleton 은 Assimp 가 RootNode 에 축 변환을 넣지 않아서 파츠들과 RootNode가 다르다.
+    그러므로 파츠들이 Skeleton을 참조할 수 있게 파츠의 RootNode를 Skeleton의 RootNode와 같게 만들기 위하여 참조 파일(파츠)의 RootNode 행렬로 덮어쓴다 */
+    if (nullptr != pRootRefFilePath)
+    {
+        Assimp::Importer    RefImporter;
+        const aiScene* pRefScene = RefImporter.ReadFile(pRootRefFilePath, iFlag);
+        if (nullptr == pRefScene)
+        {
+            cout << "Root Ref Load Failed : " << RefImporter.GetErrorString() << endl;
+            CloseHandle(hFile);
+            return false;
+        }
+
+        /* Ready_Bones 와 동일하게 전치한다. */
+        memcpy(&Bones[0].TransformationMatrix, &pRefScene->mRootNode->mTransformation, sizeof(XMFLOAT4X4));
+        XMStoreFloat4x4(&Bones[0].TransformationMatrix, XMMatrixTranspose(XMLoadFloat4x4(&Bones[0].TransformationMatrix)));
+    }
+
     Write_Bones(hFile, Bones);
 
     /* [메시] */

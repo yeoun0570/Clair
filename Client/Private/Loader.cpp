@@ -15,6 +15,7 @@
 #include "Maelle_Body.h"
 #include "Maelle_Face.h"
 #include "Maelle_Hair.h"
+#include "Maelle_Weapon.h"
 
 
 CLoader::CLoader(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
@@ -145,6 +146,11 @@ HRESULT CLoader::Loading_For_GamePlayLV()
     /* For.Prototype_Component_Model_Fiona */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Fiona"),
         CModel::Create(m_pDevice, m_pContext, "Bin/Resources/Data/Tests/Fiona.model"))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_Model_ForkLift */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_ForkLift"),
+        CModel::Create(m_pDevice, m_pContext, "Bin/Resources/Data/Tests/ForkLift.model"))))
         return E_FAIL;
 
 
@@ -316,6 +322,11 @@ HRESULT CLoader::Loading_For_GamePlayLV()
     /* For.Prototype_GameObject_Maelle_Hair */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Maelle_Hair"),
         CMaelle_Hair::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For.Prototype_GameObject_Maelle_Hair */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Maelle_Weapon"),
+        CMaelle_Weapon::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 #pragma endregion
 

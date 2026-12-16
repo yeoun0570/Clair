@@ -70,17 +70,20 @@
     <Filter Include="02.GameObjects\Characters\Maelle">
       <UniqueIdentifier>{a7504bba-63a8-4c52-a394-d28f7047d9bc}</UniqueIdentifier>
     </Filter>
-    <Filter Include="02.GameObjects\Characters\Maelle\Body_Maelle">
-      <UniqueIdentifier>{a6864dc8-47a8-4525-8bc1-68ef872fd1ae}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="02.GameObjects\Characters\Maelle\Face_Maelle">
-      <UniqueIdentifier>{98e623ff-5340-49b9-87ce-3e42d64093f7}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="02.GameObjects\Characters\Maelle\Hair_Maelle">
-      <UniqueIdentifier>{9b9f64a8-caa7-47c7-a7de-f4e77229eca9}</UniqueIdentifier>
-    </Filter>
     <Filter Include="01.Levels\Edit">
       <UniqueIdentifier>{b04cae2f-402f-4420-bf06-3a66be5ad5f0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02.GameObjects\Characters\Maelle\Maelle_Weapon">
+      <UniqueIdentifier>{3b286897-6647-43ee-b606-92517c7849cf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02.GameObjects\Characters\Maelle\Maelle_Body">
+      <UniqueIdentifier>{a6864dc8-47a8-4525-8bc1-68ef872fd1ae}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02.GameObjects\Characters\Maelle\Maelle_Face">
+      <UniqueIdentifier>{98e623ff-5340-49b9-87ce-3e42d64093f7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02.GameObjects\Characters\Maelle\Maelle_Hair">
+      <UniqueIdentifier>{9b9f64a8-caa7-47c7-a7de-f4e77229eca9}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -142,13 +145,16 @@
       <Filter>02.GameObjects\Characters\Maelle</Filter>
     </ClInclude>
     <ClInclude Include="Public\Maelle_Body.h">
-      <Filter>02.GameObjects\Characters\Maelle\Body_Maelle</Filter>
+      <Filter>02.GameObjects\Characters\Maelle\Maelle_Body</Filter>
     </ClInclude>
     <ClInclude Include="Public\Maelle_Face.h">
-      <Filter>02.GameObjects\Characters\Maelle\Face_Maelle</Filter>
+      <Filter>02.GameObjects\Characters\Maelle\Maelle_Face</Filter>
     </ClInclude>
     <ClInclude Include="Public\Maelle_Hair.h">
-      <Filter>02.GameObjects\Characters\Maelle\Hair_Maelle</Filter>
+      <Filter>02.GameObjects\Characters\Maelle\Maelle_Hair</Filter>
+    </ClInclude>
+    <ClInclude Include="public\Maelle_Weapon.h">
+      <Filter>02.GameObjects\Characters\Maelle\Maelle_Weapon</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -198,13 +204,16 @@
       <Filter>02.GameObjects\Characters\Maelle</Filter>
     </ClCompile>
     <ClCompile Include="Private\Maelle_Body.cpp">
-      <Filter>02.GameObjects\Characters\Maelle\Body_Maelle</Filter>
+      <Filter>02.GameObjects\Characters\Maelle\Maelle_Body</Filter>
     </ClCompile>
     <ClCompile Include="Private\Maelle_Face.cpp">
-      <Filter>02.GameObjects\Characters\Maelle\Face_Maelle</Filter>
+      <Filter>02.GameObjects\Characters\Maelle\Maelle_Face</Filter>
     </ClCompile>
     <ClCompile Include="Private\Maelle_Hair.cpp">
-      <Filter>02.GameObjects\Characters\Maelle\Hair_Maelle</Filter>
+      <Filter>02.GameObjects\Characters\Maelle\Maelle_Hair</Filter>
+    </ClCompile>
+    <ClCompile Include="private\Maelle_Weapon.cpp">
+      <Filter>02.GameObjects\Characters\Maelle\Maelle_Weapon</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

@@ -4,6 +4,7 @@
 #include "Maelle_Body.h"
 #include "Maelle_Face.h"
 #include "Maelle_Hair.h"
+#include "Maelle_Weapon.h"
 
 CMaelle::CMaelle(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: CContainerObject{ pDevice, pContext }
@@ -121,7 +122,7 @@ HRESULT CMaelle::Render()
 
 HRESULT CMaelle::Change_Outfit(const wstring_t& strModelPrototypeTag)
 {
-	auto	pBody = dynamic_pointer_cast<CMaelle_Body>(Find_PartObject(TEXT("Part_Body")));
+	auto	pBody = dynamic_pointer_cast<CMaelle_Body>(Find_PartObject(TEXT("Part_Maelle_Body")));
 	if (nullptr == pBody)
 		return E_FAIL;
 
@@ -130,7 +131,7 @@ HRESULT CMaelle::Change_Outfit(const wstring_t& strModelPrototypeTag)
 
 HRESULT CMaelle::Change_Hair(const wstring_t& strModelPrototypeTag)
 {
-	auto	pHair = dynamic_pointer_cast<CMaelle_Hair>(Find_PartObject(TEXT("Part_Hair")));
+	auto	pHair = dynamic_pointer_cast<CMaelle_Hair>(Find_PartObject(TEXT("Part_Maelle_Hair")));
 	if (nullptr == pHair)
 		return E_FAIL;
 
@@ -168,7 +169,7 @@ HRESULT CMaelle::Ready_PartObjects()
 	BodyDesc.pLeaderModel = m_pSkeletonCom;
 
 	if (FAILED(__super::Add_PartObject(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Maelle_Body"),
-		TEXT("Part_Body"), &BodyDesc)))
+		TEXT("Part_Maelle_Body"), &BodyDesc)))
 		return E_FAIL;
 
 	CMaelle_Face::MAELLE_FACE_DESC		FaceDesc{};
@@ -177,7 +178,7 @@ HRESULT CMaelle::Ready_PartObjects()
 	FaceDesc.pLeaderModel = m_pSkeletonCom;
 
 	if (FAILED(__super::Add_PartObject(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Maelle_Face"),
-		TEXT("Part_Face"), &FaceDesc)))
+		TEXT("Part_Maelle_Face"), &FaceDesc)))
 		return E_FAIL;
 
 	CMaelle_Hair::MAELLE_HAIR_DESC		HairDesc{};
@@ -186,7 +187,17 @@ HRESULT CMaelle::Ready_PartObjects()
 	HairDesc.pLeaderModel = m_pSkeletonCom;
 
 	if (FAILED(__super::Add_PartObject(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Maelle_Hair"),
-		TEXT("Part_Hair"), &HairDesc)))
+		TEXT("Part_Maelle_Hair"), &HairDesc)))
+		return E_FAIL;
+
+	CMaelle_Weapon::MAELLE_WEAPON_DESC		WeaponDesc{};
+	WeaponDesc.pParentTransformCom = m_pTransformCom;
+	WeaponDesc.pParentState = &m_iState;
+	WeaponDesc.pSocketMatrix = m_pSkeletonCom->Get_CombinedTransformationMatrix("weapon_r");
+	//WeaponDesc.pSocketMatrix = m_pSkeletonCom->Get_CombinedTransformationMatrix("weapon_l");
+
+	if (FAILED(__super::Add_PartObject(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Maelle_Weapon"),
+		TEXT("Part_Maelle_Weapon"), &WeaponDesc)))
 		return E_FAIL;
 
 	return S_OK;
