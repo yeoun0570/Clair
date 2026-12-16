@@ -20,6 +20,7 @@
 #include "VIBuffer_Terrain.h"
 #include "Prototype_Manager.h"
 #include "Animation.h"
+#include "Picking.h"
 
 NS_BEGIN(Engine)
 
@@ -60,7 +61,7 @@ public:
 	shared_ptr<CPrototype> Clone_Prototype(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, void* pArg = nullptr);
 #pragma endregion
 #pragma region OBJECT_MANAGER
-	HRESULT Add_GameObject(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, void* pArg = nullptr);
+	HRESULT Add_GameObject(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, void* pArg = nullptr, shared_ptr<class CGameObject>* ppOut = nullptr);
 #pragma endregion
 #pragma region RENDERER
 	HRESULT Add_RenderGroup(RENDERGROUP eGroup, shared_ptr<class CGameObject> pRenderObject);
@@ -92,6 +93,9 @@ public:
 	HRESULT Bind_Light_PixelShader(uint32_t iIndex, uint32_t iSlot);
 #pragma endregion
 
+#pragma region PICKING
+	void Transform_Picking_ToLocalSpace(fmatrix_t WorldMatrixInverse, _Out_ vector_t& vRayPos, _Out_ vector_t& vRayDir) const;
+#pragma endregion
 
 private:
 	unique_ptr<CTimer_Manager>				m_pTimer_Manager = { nullptr };
@@ -104,7 +108,7 @@ private:
 	unique_ptr<CSampler_Manager>			m_pSampler_Manager = { nullptr };
 	unique_ptr<CInput_Device>				m_pInput_Device = { nullptr };
 	unique_ptr<CLight_Manager>				m_pLight_Manager = { nullptr };
-
+	unique_ptr<CPicking>					m_pPicking = { nullptr };
 
 
 	

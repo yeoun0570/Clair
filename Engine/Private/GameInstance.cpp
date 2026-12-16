@@ -53,6 +53,10 @@ HRESULT CGameInstance::Initialize_Engine(const ENGINE_DESC& EngineDesc, _Out_ Co
     if (nullptr == m_pLight_Manager)
         return E_FAIL;
 
+    m_pPicking = CPicking::Create(EngineDesc.hWnd);
+    if (nullptr == m_pPicking)
+        return E_FAIL;
+
     return S_OK;
 }
 
@@ -64,6 +68,8 @@ void CGameInstance::Update_Engine(f32_t fTimeDelta)
     m_pObject_Manager->Update(fTimeDelta);
 
     m_pPipeline->Update();
+
+    m_pPicking->Update();
 
     m_pObject_Manager->Late_Update(fTimeDelta);
 
@@ -162,9 +168,9 @@ shared_ptr<CPrototype> CGameInstance::Clone_Prototype(uint32_t iPrototypeLevelIn
 }
 #pragma endregion
 #pragma region OBJECT_MANAGER
-HRESULT CGameInstance::Add_GameObject(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, void* pArg)
+HRESULT CGameInstance::Add_GameObject(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, void* pArg, shared_ptr<class CGameObject>* ppOut)
 {
-    return m_pObject_Manager->Add_GameObject(iPrototypeLevelIndex, strPrototypeTag, iLayerLevelIndex, strLayerTag, pArg);
+    return m_pObject_Manager->Add_GameObject(iPrototypeLevelIndex, strPrototypeTag, iLayerLevelIndex, strLayerTag, pArg, ppOut);
 }
 
 #pragma endregion
@@ -258,8 +264,16 @@ HRESULT CGameInstance::Bind_Light_PixelShader(uint32_t iIndex, uint32_t iSlot)
 
 #pragma endregion
 
+#pragma region PICKING
+void CGameInstance::Transform_Picking_ToLocalSpace(fmatrix_t WorldMatrixInverse, _Out_ vector_t& vRayPos, _Out_ vector_t& vRayDir) const
+{
+    m_pPicking->Transform_ToLocalSpace(WorldMatrixInverse, vRayPos, vRayDir);
+}
+#pragma endregion
 void CGameInstance::Release_Engine()
 {
+    m_pPicking.reset();
+
     m_pLight_Manager.reset();
 
     m_pSampler_Manager.reset();
