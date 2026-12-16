@@ -116,6 +116,24 @@ namespace Engine
 	}VTXANIMMESH;
 
 
+
+
+	typedef struct tagMaterialDesc
+	{
+		/* .model 에 저장된 json 재질 정보. 상수 버퍼로 그대로 PS 에 보낸다 (192바이트) 
+			일단 다 가져온 후에 전부 사용하는 방식보다는 필요한 것만 꺼내쓰기 */
+
+		uint32_t		iType;				/* parameters[0] : 1 머리카락, 2 피부, 3 눈 ... (json 없으면 0) */
+		uint32_t		iMode;				/* 0 불투명, 1 잘라내기, 2 반투명 (추정) */
+		f32_t			fAlphaCutoff;
+		f32_t			fRoughness;
+
+		f32_t			fMetallic;
+		f32_t			fNormalStrength;
+		f32_t			fPadding[2];		/* 16바이트 단위 맞춤 */
+
+		f32_t			Params[40];			/* json parameters 그대로. PS 에서는 float4 10개로 받는다 */
+	}MATERIAL_DESC;
 }
 
 

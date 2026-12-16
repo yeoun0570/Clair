@@ -17,6 +17,12 @@
     <Filter Include="00.Converter\Model">
       <UniqueIdentifier>{20121462-0d73-4969-8e3f-59a95086e047}</UniqueIdentifier>
     </Filter>
+    <Filter Include="01. Utility">
+      <UniqueIdentifier>{ea9de411-fba4-4c48-b2aa-67dab46cb82b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="01. Utility\JSON">
+      <UniqueIdentifier>{a487b727-8756-41ef-aeb0-4bfc900387f3}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Converter.cpp">
@@ -47,6 +53,9 @@
     </ClInclude>
     <ClInclude Include="public\Converter_Public.h">
       <Filter>00.Converter</Filter>
+    </ClInclude>
+    <ClInclude Include="Public\json.hpp">
+      <Filter>01. Utility\JSON</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

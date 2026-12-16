@@ -184,6 +184,16 @@ HRESULT CModel::Bind_Material_PixelShader(uint32_t iMeshIndex, aiTextureType eMa
     
 }
 
+HRESULT CModel::Bind_JsonTexture_PixelShader(uint32_t iMeshIndex, uint32_t iJsonIndex, uint32_t iSlot)
+{
+    auto    iMaterialIndex = m_Meshes[iMeshIndex]->Get_MaterialIndex();
+
+    if (iMaterialIndex >= m_iNumMaterials)
+        return E_FAIL;
+
+    return m_Materials[iMaterialIndex]->Bind_JsonTexture_PixelShader(iJsonIndex, iSlot);
+}
+
 HRESULT CModel::Bind_BoneMatrix_VertexShader(uint32_t iMeshIndex, uint32_t iSlot)
 {
     return m_Meshes[iMeshIndex]->Bind_BoneMatrix_VertexShader(m_Bones, iSlot);    

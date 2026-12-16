@@ -32,6 +32,7 @@ public:
 	bool_t Play_Animation(f32_t fTimeDelta);
 	HRESULT Render(uint32_t iMeshIndex);
 	HRESULT Bind_Material_PixelShader(uint32_t iMeshIndex, aiTextureType eMaterialType, uint32_t iSlot, uint32_t iTextureIndex = 0);
+	HRESULT Bind_JsonTexture_PixelShader(uint32_t iMeshIndex, uint32_t iJsonIndex, uint32_t iSlot);
 	HRESULT Bind_BoneMatrix_VertexShader(uint32_t iMeshIndex, uint32_t iSlot);
 	HRESULT Bind_Leader(shared_ptr<CModel> pLeaderModel);
 	
