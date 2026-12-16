@@ -1,5 +1,7 @@
 #include "VIBuffer_Terrain.h"
 
+#include "GameInstance.h"
+
 CVIBuffer_Terrain::CVIBuffer_Terrain(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: CVIBuffer { pDevice, pContext }
 {
@@ -46,6 +48,7 @@ HRESULT CVIBuffer_Terrain::Initialize_Prototype(const wchar_t* pHeightMapFilePat
     VertexBufferDesc.CPUAccessFlags = 0;
     VertexBufferDesc.MiscFlags = 0;
     VertexBufferDesc.StructureByteStride = m_iVertexStride;
+    m_pVertexPositions = make_shared<float3_t[]>(m_iNumVertices);
 
     shared_ptr<VTXNORTEX[]> pVertices = make_shared<VTXNORTEX[]>(m_iNumVertices);
 
@@ -62,8 +65,8 @@ HRESULT CVIBuffer_Terrain::Initialize_Prototype(const wchar_t* pHeightMapFilePat
                              00000000 00000000 00000000 11011111
                              */
 
-
             pVertices[iIndex].vPosition = float3_t(j, (pPixel[iIndex] & 0x000000ff) / 10.f, i);
+            m_pVertexPositions[iIndex] = pVertices[iIndex].vPosition;
             pVertices[iIndex].vNormal = float3_t(0.f, 0.f, 0.f);
             pVertices[iIndex].vTexcoord = float2_t(j / (m_iNumVerticesX - 1.f), i / (m_iNumVerticesZ - 1.f));
         }
@@ -156,6 +159,8 @@ HRESULT CVIBuffer_Terrain::Initialize_Prototype(const wchar_t* pHeightMapFilePat
     if (FAILED(m_pDevice->CreateBuffer(&IndexBufferDesc, &IndexInitialData, &m_pIB)))
         return E_FAIL;
 
+    m_pIndices = pIndices;
+
 #pragma endregion
 
     CloseHandle(hFile);
@@ -166,6 +171,43 @@ HRESULT CVIBuffer_Terrain::Initialize_Prototype(const wchar_t* pHeightMapFilePat
 HRESULT CVIBuffer_Terrain::Initialize(void* pArg)
 {
 	return S_OK;
+}
+
+bool_t CVIBuffer_Terrain::Picking(fmatrix_t WorldMatrix, _Out_ float3_t* pPickedPos)
+{
+    vector_t    vRayPos, vRayDir;
+    CGameInstance::Get().Transform_Picking_ToLocalSpace(XMMatrixInverse(nullptr, WorldMatrix), vRayPos, vRayDir);
+
+    f32_t       fDist = {};
+    f32_t       fMinDist = FLT_MAX; // FLT_MAX : float이 가질 수 있는 가장 큰 값
+    bool_t      isPicked = false;
+
+    for (uint32_t i = 0; i < m_iNumIndices; i += 3)
+    {
+        vector_t    vPointA = XMLoadFloat3(&m_pVertexPositions[m_pIndices[i]]);
+        vector_t    vPointB = XMLoadFloat3(&m_pVertexPositions[m_pIndices[i + 1]]);
+        vector_t    vPointC = XMLoadFloat3(&m_pVertexPositions[m_pIndices[i + 2]]);
+
+
+        /* Intersects : 광선 교차 여부 판별 함수 */
+        if (TriangleTests::Intersects(vRayPos, vRayDir, vPointA, vPointB, vPointC, fDist))
+        {
+            if (fDist < fMinDist)
+            {
+                fMinDist = fDist;
+                isPicked = true;
+            }
+        }
+    }
+
+    if (false == isPicked)
+        return false;
+
+    /* 로컬 공간에서 맞은 점 -> 월드 공간으로 */
+    vector_t    vPickedPos = vRayPos + vRayDir * fMinDist;
+    XMStoreFloat3(pPickedPos, XMVector3TransformCoord(vPickedPos, WorldMatrix));
+
+    return true;
 }
 
 shared_ptr<CVIBuffer_Terrain> CVIBuffer_Terrain::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, const wchar_t* pHeightMapFilePath)

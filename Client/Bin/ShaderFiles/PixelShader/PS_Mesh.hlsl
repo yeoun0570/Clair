@@ -51,7 +51,7 @@ Pixel_Out main(Pixel_In In)
         /* 흰자 : 너무 하얗지 않게 조금 어둡게 */
         vMtrlDiffuse.rgb *= 0.85f;
 
-        float fIrisRadius = 0.19f; /* 홍채 크기 */
+        float fIrisRadius = 0.19f * g_vMtrlParams[1].y; /* 홍채 크기 */
         float2 vFromCenter = In.vTexcoord - 0.5f;
         float fDist = length(vFromCenter) / fIrisRadius;
 
@@ -65,7 +65,7 @@ Pixel_Out main(Pixel_In In)
             float fDetail = g_IrisTexture.Sample(g_LinearSampler, vIrisUV).r;
             vector vIrisColor = g_PaletteTexture.Sample(g_LinearSampler, g_vMtrlParams[3].xy);
 
-            float fRing = lerp(1.f, 0.5f, smoothstep(0.75f, 1.f, fDist)); /* 홍채 테두리는 조금 약하게 */
+            float fRing = lerp(1.f, 0.8f, smoothstep(0.75f, 1.f, fDist)); /* 홍채 테두리 */
 
             float fBlend = smoothstep(1.f, 0.9f, fDist);
             vMtrlDiffuse.rgb = lerp(vMtrlDiffuse.rgb, vIrisColor.rgb * fDetail * 2.f * fRing, fBlend);

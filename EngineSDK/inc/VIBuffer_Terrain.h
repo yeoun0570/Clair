@@ -14,8 +14,14 @@ public:
 	virtual HRESULT Initialize_Prototype(const wchar_t* pHeightMapFilePath);
 	virtual HRESULT Initialize(void* pArg) override;
 
+public:
+	bool_t Picking(fmatrix_t WorldMatrix, float3_t* pPickedPos);
+
 private:
 	uint32_t		m_iNumVerticesX{}, m_iNumVerticesZ{};
+
+	shared_ptr<float3_t[]>	m_pVertexPositions = {};	/* 피킹용 정점 위치 */
+	shared_ptr<uint32_t[]>	m_pIndices = {};			/* 피킹용 인덱스 */
 
 public:
 	static shared_ptr<CVIBuffer_Terrain> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, const wchar_t* pHeightMapFilePath);

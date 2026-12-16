@@ -17,7 +17,7 @@ HRESULT CObject_Manager::Initialize(uint32_t iNumLevels)
 }
 
 
-HRESULT CObject_Manager::Add_GameObject(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, void* pArg)
+HRESULT CObject_Manager::Add_GameObject(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, void* pArg, shared_ptr<class CGameObject>* ppOut)
 {
     auto    pGameObject = dynamic_pointer_cast<CGameObject>(CGameInstance::Get().Clone_Prototype(iPrototypeLevelIndex, strPrototypeTag, pArg));
     if (nullptr == pGameObject)
@@ -33,6 +33,10 @@ HRESULT CObject_Manager::Add_GameObject(uint32_t iPrototypeLevelIndex, const wst
     }
     else
         pLayer->Add_GameObject(pGameObject);
+
+    /* 호출한 쪽이 원하면 생성한 객체를 돌려준다. */
+    if (nullptr != ppOut)
+        *ppOut = pGameObject;
 
 	return S_OK;
 }

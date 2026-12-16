@@ -79,6 +79,9 @@
     <Filter Include="02.GameObjects\Characters\Maelle\Hair_Maelle">
       <UniqueIdentifier>{9b9f64a8-caa7-47c7-a7de-f4e77229eca9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="01.Levels\Edit">
+      <UniqueIdentifier>{b04cae2f-402f-4420-bf06-3a66be5ad5f0}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="public\MainApp.h">
