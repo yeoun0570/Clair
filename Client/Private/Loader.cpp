@@ -148,13 +148,6 @@ HRESULT CLoader::Loading_For_GamePlayLV()
         return E_FAIL;
 
 
-    /* For.Prototype_Component_Model_ForkLift */
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_ForkLift"),
-        CModel::Create(m_pDevice, m_pContext, "Bin/Resources/Data/Tests/ForkLift.model"))))
-        return E_FAIL;
-
-
-
     ///* For.Prototype_Component_Model_Verso_Skeleton */
     //if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Verso_Skeleton"),
     //    CModel::Create(m_pDevice, m_pContext, "Bin/Resources/Data/Characters/Verso/Skeleton.model"))))

@@ -142,6 +142,7 @@
     <ClInclude Include="public\Converter_Model.h" />
     <ClInclude Include="public\Converter_Public.h" />
     <ClInclude Include="Public\Converter_Struct.h" />
+    <ClInclude Include="Public\json.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

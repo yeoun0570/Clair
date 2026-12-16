@@ -57,7 +57,7 @@ Vertex_Out main(Vertex_In In)
     Out.vPosition = mul(vPosition, matWVP);
     Out.vNormal = normalize(mul(vNormal, g_WorldMatrix));
     Out.vTexcoord = In.vTexcoord;
-    Out.vWorldPos = mul(vector(In.vPosition, 1.f), g_WorldMatrix);
+    Out.vWorldPos = mul(vPosition, g_WorldMatrix); /* 뼈 변형이 적용된 위치 */
     
     return Out;
 }

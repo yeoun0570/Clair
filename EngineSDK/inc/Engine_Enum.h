@@ -9,7 +9,7 @@ namespace Engine
 	enum class D3DTS { VIEW, PROJ, END};
 	enum class V_SLOT { OBJECT, FRAME };
 	enum class P_SAMPLER_SLOT { LINEAR_SAMPLER, POINT_SAMPLER };
-	enum class P_CB_SLOT { LIGHT, FRAME, END };
+	enum class P_CB_SLOT { LIGHT, FRAME, MATERIAL, END };
 	enum class LIGHT { DIRECTIONAL, POINT, END };
 	enum class MODEL { NONANIM, ANIM, END };
 	

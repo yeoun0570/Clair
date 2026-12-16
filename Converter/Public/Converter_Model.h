@@ -24,7 +24,7 @@ private:
 #pragma endregion
 
 #pragma region MATERIAL
-	bool_t Write_Material(HANDLE hFile, const aiMaterial* pAIMaterial, const char_t* pModelFilePath);
+	bool_t Write_Material(HANDLE hFile, const aiMaterial* pAIMaterial, const char_t* pModelFilePath, const nlohmann::json& JsonMaterial);
 #pragma endregion
 
 };

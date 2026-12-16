@@ -61,8 +61,8 @@ int main()
     /* 애니메이션 추가 */
     CConverter_Anim     AnimConverter;
 #pragma region VERSO_ANIM
-    AnimConverter.Convert_Anim("Bin/Resources/Models/Characters/Maelle/Animations/Verso_Idle_Base.fbx",
-        "Bin/Resources/Data/Characters/Maelle/Animations/Maelle_Idle_Base.anim");
+    AnimConverter.Convert_Anim("Bin/Resources/Models/Characters/Verso/Animations/Verso_Idle_Base.fbx",
+        "Bin/Resources/Data/Characters/Verso/Animations/Verso_Idle_Base.anim");
 #pragma endregion
 
 #pragma region MAELLE_ANIM

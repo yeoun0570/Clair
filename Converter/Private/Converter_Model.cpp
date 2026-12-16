@@ -23,6 +23,14 @@ bool_t CConverter_Model::Convert_Model(const char* pFilePath, const char* pSaveP
         cout << "Load Failed : " << Importer.GetErrorString() << endl;
         return false;
     }
+    
+    /* 같은 폴더의 xxx.fbx.json 에서 재질 배열을 읽어 둔다 (파일이 없으면 비어 있는 상태) */
+    nlohmann::json      JsonMaterials;
+    {
+        ifstream        JsonFile(string(pFilePath) + ".json");
+        if (JsonFile.is_open())
+            JsonMaterials = nlohmann::json::parse(JsonFile)["materials"];
+    }
 
     /* 1. 파일 개방 */
     HANDLE  hFile = CreateFileA(pSavePath,
@@ -75,7 +83,17 @@ bool_t CConverter_Model::Convert_Model(const char* pFilePath, const char* pSaveP
     Write(hFile, pAIScene->mNumMaterials);
     for (uint32_t i = 0; i < pAIScene->mNumMaterials; ++i)
     {
-        if (false == Write_Material(hFile, pAIScene->mMaterials[i], pFilePath))
+        /* 같은 번호의 json 재질과 짝짓는다. 이름이 다르면 쓰지 않고 기본값으로 저장 */
+        nlohmann::json  JsonMaterial;
+        if (i < JsonMaterials.size())
+        {
+            if (JsonMaterials[i]["name"].get<string>() == pAIScene->mMaterials[i]->GetName().C_Str())
+                JsonMaterial = JsonMaterials[i];
+            else
+                cout << "Material Name Mismatch : " << i << endl;
+        }
+
+        if (false == Write_Material(hFile, pAIScene->mMaterials[i], pFilePath, JsonMaterial))
         {
             /* 실패할 경우 */
             CloseHandle(hFile);
@@ -323,7 +341,7 @@ void CConverter_Model::Write_Mesh_ForNonAnim(HANDLE hFile, const aiMesh* pAIMesh
 #pragma endregion
 
 #pragma region MATERIAL
-bool_t CConverter_Model::Write_Material(HANDLE hFile, const aiMaterial* pAIMaterial, const char_t* pModelFilePath)
+bool_t CConverter_Model::Write_Material(HANDLE hFile, const aiMaterial* pAIMaterial, const char_t* pModelFilePath, const nlohmann::json& JsonMaterial)
 {
     /* CMaterial::Initialize 와 같은 규칙 */
 
@@ -378,6 +396,64 @@ bool_t CConverter_Model::Write_Material(HANDLE hFile, const aiMaterial* pAIMater
             Write_Name(hFile, szFullPath);
         }
     }
+
+    /* [json 재질 정보] 해석하지 않고 그대로 저장한다. 의미는 셰이더가 해석한다.
+       CMaterial::Initialize 가 텍스처 다음에 같은 순서로 읽는다. */
+    uint32_t        iType = { 0 };              /* parameters[0] : 1 머리카락, 2 피부, 3 눈 ... */
+    uint32_t        iMode = { 1 };
+    f32_t           fAlphaCutoff = { 0.3f };
+    f32_t           fRoughness = { 1.f };
+    f32_t           fMetallic = { 0.f };
+    f32_t           fNormalStrength = { 1.f };
+    f32_t           Params[40] = {};
+    vector<string>  JsonTextures;
+
+    if (JsonMaterial.is_object())
+    {
+        iMode = JsonMaterial["mode"].get<uint32_t>();
+        fAlphaCutoff = JsonMaterial["alphaCutoff"].get<f32_t>();
+        fRoughness = JsonMaterial["roughness"].get<f32_t>();
+        fMetallic = JsonMaterial["metallic"].get<f32_t>();
+        fNormalStrength = JsonMaterial["normalStrength"].get<f32_t>();
+
+        auto& JsonParams = JsonMaterial["parameters"];
+        for (uint32_t i = 0; i < 40 && i < JsonParams.size(); ++i)
+            Params[i] = JsonParams[i].get<f32_t>();
+
+        iType = static_cast<uint32_t>(Params[0]);
+
+        /* json 텍스처 경로는 Characters 폴더 기준 → FBX 폴더(Characters/캐릭터/종류/)에서 두 단계 위 */
+        char_t      szModelDrive[MAX_PATH] = { "" };
+        char_t      szModelDir[MAX_PATH] = { "" };
+        _splitpath_s(pModelFilePath, szModelDrive, MAX_PATH, szModelDir, MAX_PATH, nullptr, 0, nullptr, 0);
+        string      strBase = string(szModelDrive) + szModelDir + "../../";
+
+        for (auto& Texture : JsonMaterial["textures"])
+        {
+            string  strPath = Texture.get<string>();
+
+            if (false == strPath.empty())
+            {
+                strPath = strBase + strPath;
+                if (INVALID_FILE_ATTRIBUTES == GetFileAttributesA(strPath.c_str()))
+                    cout << "Json Texture Not Found : " << strPath << endl;
+            }
+
+            JsonTextures.push_back(strPath);    /* 빈 칸도 넣어서 칸 번호(0~9)를 json 과 같게 유지 */
+        }
+    }
+
+    Write(hFile, iType);
+    Write(hFile, iMode);
+    Write(hFile, fAlphaCutoff);
+    Write(hFile, fRoughness);
+    Write(hFile, fMetallic);
+    Write(hFile, fNormalStrength);
+    Write_Bytes(hFile, Params, sizeof Params);
+
+    Write(hFile, static_cast<uint32_t>(JsonTextures.size()));
+    for (auto& strPath : JsonTextures)
+        Write_Name(hFile, strPath.c_str());
 
     return true;
 }

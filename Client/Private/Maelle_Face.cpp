@@ -73,6 +73,11 @@ HRESULT CMaelle_Face::Render()
 	{
 		if (FAILED(m_pModelCom->Bind_Material_PixelShader(i, aiTextureType_DIFFUSE, 0, 0)))
 			continue;
+
+		/* 눈 재질만 json 텍스처가 있다. 다른 재질은 실패해도 상관없으므로 결과를 무시한다 */
+		m_pModelCom->Bind_JsonTexture_PixelShader(i, 5, 1);	/* 홍채 결 (json textures[5]) → t1 */
+		m_pModelCom->Bind_JsonTexture_PixelShader(i, 6, 2);	/* 눈 색 팔레트 (json textures[6]) → t2 */
+
 		if (FAILED(m_pModelCom->Bind_BoneMatrix_VertexShader(i, 2)))
 			return E_FAIL;
 
