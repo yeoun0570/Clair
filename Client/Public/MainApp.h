@@ -24,6 +24,7 @@ private:
 private:
 	HRESULT Start_Level(LEVEL eStartLevel);
 	HRESULT Ready_Statics();
+	HRESULT Ready_Fonts();
 
 public:
 	static unique_ptr<CMainApp> Create();

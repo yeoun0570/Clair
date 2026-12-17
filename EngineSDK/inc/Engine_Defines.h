@@ -7,6 +7,8 @@
 
 #include "DirectXTK/DDSTextureLoader.h"
 #include "DirectXTK/WICTextureLoader.h"
+#include "DirectXTK/SpriteBatch.h"
+#include "DirectXTK/SpriteFont.h"
 
 #include "assimp/scene.h"
 #include "assimp/Importer.hpp"
