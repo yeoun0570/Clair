@@ -119,6 +119,13 @@ public:
 	int8_t	Get_DIKeyState(uint8_t byKeyID);
 	int8_t	Get_DIMouseState(DIMK eMouse);
 	int32_t Get_DIMouseMove(DIMM eMouseState);
+
+	bool_t	Key_Down(uint8_t byKeyID);
+	bool_t	Key_Pressing(uint8_t byKeyID);
+	bool_t	Key_Up(uint8_t byKeyID);
+	bool_t	Mouse_Down(DIMK eMouse);
+	bool_t	Mouse_Pressing(DIMK eMouse);
+	bool_t	Mouse_Up(DIMK eMouse);
 #pragma endregion
 
 #pragma region LIGHT_MANAGER

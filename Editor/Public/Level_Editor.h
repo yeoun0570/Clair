@@ -24,6 +24,9 @@ public:
 
 
 private:
+	void	Build_ImGui();
+	void	Render_ImGui();
+
 	HRESULT Ready_Lights();
 	HRESULT Ready_Layer_Camera(const wstring_t& strLayerTag);
 	HRESULT Ready_Layer_BackGround(const wstring_t& strLayerTag);
@@ -34,7 +37,7 @@ public:
 private:
 	shared_ptr<CVIBuffer_Terrain>	m_pTerrainBufferCom = { nullptr };
 	shared_ptr<CTransform>			m_pTerrainTransformCom = { nullptr };
-	bool_t							m_isPrevLButtonDown = { false };
+	EDITMODE						m_eEditMode = { EDITMODE::PLACE };
 
 public:
 	static shared_ptr<CLevel_Editor> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);

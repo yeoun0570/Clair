@@ -164,6 +164,11 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 //
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
+    /* 메시지를 ImGui에 먼저 넘긴다. ImGui가 처리했다고 알려 주면 여기서 끝낸다. 
+        "ImGui야, 키보드 마우스로 이런 메시지가 왔어. 네가 필요한 거면 가져가." 라는 뜻 */
+    if (ImGui_ImplWin32_WndProcHandler(hWnd, message, wParam, lParam))
+        return true;
+
     switch (message)
     {
     case WM_COMMAND:

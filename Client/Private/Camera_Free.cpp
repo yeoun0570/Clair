@@ -36,22 +36,22 @@ void CCamera_Free::Priority_Update(f32_t fTimeDelta)
 
 void CCamera_Free::Update(f32_t fTimeDelta)
 {
-	if (CGameInstance::Get().Get_DIKeyState(DIK_W) & 0x8000)
+	if (CGameInstance::Get().Key_Pressing(DIK_W))
 	{
 		m_pTransformCom->Go_Straight(fTimeDelta);
 	}
 
-	if (CGameInstance::Get().Get_DIKeyState(DIK_S) & 0x8000)
+	if (CGameInstance::Get().Key_Pressing(DIK_S))
 	{
 		m_pTransformCom->Go_Backward(fTimeDelta);
 	}
 
-	if (CGameInstance::Get().Get_DIKeyState(DIK_A) & 0x8000)
+	if (CGameInstance::Get().Key_Pressing(DIK_A))
 	{
 		m_pTransformCom->Go_Left(fTimeDelta);
 	}
 
-	if (CGameInstance::Get().Get_DIKeyState(DIK_D) & 0x8000)
+	if (CGameInstance::Get().Key_Pressing(DIK_D))
 	{
 		m_pTransformCom->Go_Right(fTimeDelta);
 	}

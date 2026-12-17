@@ -22,8 +22,12 @@ private:
 	ComPtr<ID3D11DeviceContext>		m_pContext = { nullptr };
 
 private:
+	bool_t		m_isImGuiReady = { false };
+
+private:
 	HRESULT Start_Level();
 	HRESULT Ready_Prototypes();
+	HRESULT Ready_ImGui();
 
 public:
 	static unique_ptr<CEditorApp> Create();

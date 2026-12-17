@@ -53,6 +53,10 @@ HRESULT Engine::CInput_Device::Initialize(HINSTANCE hInst, HWND hWnd)
 
 void Engine::CInput_Device::Update(void)
 {
+	/* 새 상태를 읽기 전에, 지금 상태를 '지난 프레임 상태'로 옮겨 둔다. */
+	memcpy(m_byPrevKeyState, m_byKeyState, sizeof(m_byKeyState));
+	m_tPrevMouseState = m_tMouseState;
+
 	m_pKeyBoard->GetDeviceState(256, m_byKeyState);
 	m_pMouse->GetDeviceState(sizeof(m_tMouseState), &m_tMouseState);
 }

@@ -247,6 +247,37 @@ int32_t CGameInstance::Get_DIMouseMove(DIMM eMouseState)
 {
     return m_pInput_Device->Get_DIMouseMove(eMouseState);
 }
+
+bool_t CGameInstance::Key_Down(uint8_t byKeyID)
+{
+    return m_pInput_Device->Key_Down(byKeyID);
+}
+
+bool_t CGameInstance::Key_Pressing(uint8_t byKeyID)
+{
+    return m_pInput_Device->Key_Pressing(byKeyID);
+}
+
+bool_t CGameInstance::Key_Up(uint8_t byKeyID)
+{
+    return m_pInput_Device->Key_Up(byKeyID);
+}
+
+bool_t CGameInstance::Mouse_Down(DIMK eMouse)
+{
+    return m_pInput_Device->Mouse_Down(eMouse);
+}
+
+bool_t CGameInstance::Mouse_Pressing(DIMK eMouse)
+{
+    return m_pInput_Device->Mouse_Pressing(eMouse);
+}
+
+bool_t CGameInstance::Mouse_Up(DIMK eMouse)
+{
+    return m_pInput_Device->Mouse_Up(eMouse);
+}
+#pragma endregion
 #pragma endregion
 
 #pragma region LIGHT_MANAGER
