@@ -57,6 +57,10 @@ HRESULT CGameInstance::Initialize_Engine(const ENGINE_DESC& EngineDesc, _Out_ Co
     if (nullptr == m_pPicking)
         return E_FAIL;
 
+    m_pFont_Manager = CFont_Manager::Create(pDevice, pContext);
+    if (nullptr == m_pFont_Manager)
+        return E_FAIL;
+
     return S_OK;
 }
 
@@ -270,8 +274,25 @@ void CGameInstance::Transform_Picking_ToLocalSpace(fmatrix_t WorldMatrixInverse,
     m_pPicking->Transform_ToLocalSpace(WorldMatrixInverse, vRayPos, vRayDir);
 }
 #pragma endregion
+
+#pragma region FONT_MANAGER
+HRESULT CGameInstance::Add_Font(const wstring_t& strFontTag, const wchar_t* pFontFilePath)
+{
+    m_pFont_Manager->Add_Font(strFontTag, pFontFilePath);
+
+    return S_OK;
+}
+void CGameInstance::Render_Font(const wstring_t& strFontTag, const wchar_t* pText, fvector_t vPosition, fvector_t vColor, f32_t fRotation, fvector_t vOrigin, fvector_t vScale)
+{
+    m_pFont_Manager->Render(strFontTag, pText, vPosition, vColor, fRotation, vOrigin, vScale);
+}
+#pragma endregion
 void CGameInstance::Release_Engine()
 {
+    m_pFont_Manager.reset();
+
+    m_pInput_Device.reset();
+
     m_pPicking.reset();
 
     m_pLight_Manager.reset();

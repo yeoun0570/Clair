@@ -30,6 +30,9 @@ HRESULT CMainApp::Initialize()
     if (FAILED(Ready_Statics()))
         return E_FAIL;    
 
+    if (FAILED(Ready_Fonts()))
+        return E_FAIL;
+
     if (FAILED(Start_Level(LEVEL::LOGO)))
         return E_FAIL;
 
@@ -84,6 +87,14 @@ HRESULT CMainApp::Ready_Statics()
         CPixelShader::Create(m_pDevice, m_pContext, TEXT("Bin/ShaderFiles/PixelShader/PS_PosTex.hlsl")))))
         return E_FAIL;
         
+
+    return S_OK;
+}
+
+HRESULT CMainApp::Ready_Fonts()
+{
+    if (FAILED(CGameInstance::Get().Add_Font(TEXT("Font_Test"), TEXT("Bin/Resources/Fonts/166ex.spritefont"))))
+        return E_FAIL;
 
     return S_OK;
 }

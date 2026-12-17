@@ -133,6 +133,12 @@
     <Filter Include="99.Defines">
       <UniqueIdentifier>{f4850f4b-3b62-4d05-bc5c-75fd9fae72c5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="01.Utility\11. Font">
+      <UniqueIdentifier>{6abd6aa3-f237-47e0-8d23-e4ab050b7948}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="01.Utility\11. Font\Manager">
+      <UniqueIdentifier>{f2c6f2d4-8d02-42ee-b6e8-15281025986e}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Public\Engine_Defines.h">
@@ -273,6 +279,12 @@
     <ClInclude Include="public\Picking.h">
       <Filter>01.Utility\10. Picking</Filter>
     </ClInclude>
+    <ClInclude Include="public\CustomFont.h">
+      <Filter>01.Utility\11. Font</Filter>
+    </ClInclude>
+    <ClInclude Include="public\Font_Manager.h">
+      <Filter>01.Utility\11. Font\Manager</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Private\Timer_Manager.cpp">
@@ -392,11 +404,15 @@
     <ClCompile Include="private\Picking.cpp">
       <Filter>01.Utility\10. Picking</Filter>
     </ClCompile>
+    <ClCompile Include="private\CustomFont.cpp">
+      <Filter>01.Utility\11. Font</Filter>
+    </ClCompile>
+    <ClCompile Include="private\Font_Manager.cpp">
+      <Filter>01.Utility\11. Font\Manager</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="..\EngineSDK\hlsl\Engine_PixelShader_Defines.hlsli" />
-    <None Include="..\EngineSDK\hlsl\Engine_VertexShader_Defines.hlsli">
-      <Filter>99.Defines</Filter>
-    </None>
+    <None Include="..\EngineSDK\hlsl\Engine_VertexShader_Defines.hlsli" />
   </ItemGroup>
 </Project>

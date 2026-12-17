@@ -33,6 +33,8 @@ HRESULT CLevel_Logo::Render()
 {
 #ifdef _DEBUG
     SetWindowText(g_hWnd, TEXT("로고레벨입니다."));
+
+    CGameInstance::Get().Render_Font(TEXT("Font_Test"), TEXT("테스트 ㅋ"), XMVectorSet(0.f, 0.f, 0.f, 1.f), XMVectorSet(0.f, 1.f, 0.f, 1.f));
 #endif
 
 	return S_OK;
