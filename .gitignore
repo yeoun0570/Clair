@@ -25,6 +25,7 @@
 /Client/Bin/*.pdb
 /Client/Bin/*.ilk
 /Client/Bin/*.dll
+/Client/Bin/imgui.ini
 /Client/Bin/Resources/**
 !/Client/Bin/assimp-*.dll
 # Converted binary assets (.model / .anim) are tracked

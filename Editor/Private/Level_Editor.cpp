@@ -24,18 +24,95 @@ HRESULT CLevel_Editor::Initialize()
 
 void CLevel_Editor::Update(f32_t fTimeDelta)
 {
-    bool_t  isLButtonDown = (CGameInstance::Get().Get_DIMouseState(DIMK::LBUTTON) & 0x80) != 0;
+    /* 1. 단축키로 모드 바꾸기 (ImGui가 키보드를 쓰는 중이면 무시) */
+    if (GetForegroundWindow() == g_hWnd && false == ImGui::GetIO().WantCaptureKeyboard)
+    {
+        if (CGameInstance::Get().Key_Down(DIK_1))
+            m_eEditMode = EDITMODE::PLACE;
+        if (CGameInstance::Get().Key_Down(DIK_2))
+            m_eEditMode = EDITMODE::SELECT;
+    }
 
-    /* 에디터 창이 활성 상태일 때, 안 눌림 -> 눌림 순간에만 */
-    if (GetForegroundWindow() == g_hWnd && true == isLButtonDown && false == m_isPrevLButtonDown)
-        Spawn_On_Terrain(TEXT("Prototype_GameObject_Maelle"));
+    /* 2. ImGui 창 만들기 (라디오 버튼으로도 모드를 바꿀 수 있다) */
+    Build_ImGui();
 
-    m_isPrevLButtonDown = isLButtonDown;
+    /* 3. 3D 화면을 '막 클릭'했는지 : 모든 모드가 같이 쓰는 공통 조건 */
+    bool_t  isMouseOnImGui = ImGui::GetIO().WantCaptureMouse;                       /* ImGui 창 위 */
+    bool_t  isCameraRotating = CGameInstance::Get().Mouse_Pressing(DIMK::RBUTTON);  /* 카메라 회전 중 */
+
+    bool_t  isSceneClicked = GetForegroundWindow() == g_hWnd
+        && false == isMouseOnImGui
+        && false == isCameraRotating
+        && true == CGameInstance::Get().Mouse_Down(DIMK::LBUTTON);
+
+    /* 4. 모드별 처리 */
+    if (true == isSceneClicked)
+    {
+        switch (m_eEditMode)
+        {
+        case EDITMODE::PLACE:
+            Spawn_On_Terrain(TEXT("Prototype_GameObject_Maelle"));
+            break;
+
+        case EDITMODE::SELECT:
+            /* 오브젝트 선택은 [4. 오브젝트 선택]에서 구현 */
+            break;
+
+        default:
+            break;
+        }
+    }
 }
 
 HRESULT CLevel_Editor::Render()
 {
+    Render_ImGui();
+
     return S_OK;
+}
+
+void CLevel_Editor::Build_ImGui()
+{
+    /* ImGui 테스트 창 */
+    ImGui::Begin("Editor");
+    ImGui::Text("Hello ImGui!");
+    ImGui::Text("FPS : %.1f", ImGui::GetIO().Framerate);
+
+    /* 작업 모드 선택 (단축키 1, 2) */
+    ImGui::SeparatorText("Mode");
+
+    if (ImGui::RadioButton("Place (1)", EDITMODE::PLACE == m_eEditMode))
+        m_eEditMode = EDITMODE::PLACE;
+
+    ImGui::SameLine();
+
+    if (ImGui::RadioButton("Select (2)", EDITMODE::SELECT == m_eEditMode))
+        m_eEditMode = EDITMODE::SELECT;
+
+    ImGui::End();
+}
+
+void CLevel_Editor::Render_ImGui()
+{
+    /* 1. 메인 창 안의 ImGui를 그린다. */
+    ImGui::Render();
+    ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+
+    /* 2. 실행 창 밖으로 나간 ImGui 창들을 그린다. */
+    if (ImGui::GetIO().ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
+    {
+        /* 엔진은 메인 렌더 타깃을 초기화 때 한 번만 묶는데,
+           ImGui가 바깥 창을 그리면서 렌더 타깃을 바꾸고 되돌려 놓지 않는다.
+           그래서 그리기 전에 저장해 두고, 그린 뒤에 다시 묶어 준다. */
+        ComPtr<ID3D11RenderTargetView>  pBackupRTV = { nullptr };
+        ComPtr<ID3D11DepthStencilView>  pBackupDSV = { nullptr };
+        m_pContext->OMGetRenderTargets(1, pBackupRTV.GetAddressOf(), pBackupDSV.GetAddressOf());
+
+        ImGui::UpdatePlatformWindows();
+        ImGui::RenderPlatformWindowsDefault();
+
+        m_pContext->OMSetRenderTargets(1, pBackupRTV.GetAddressOf(), pBackupDSV.Get());
+    }
 }
 
 HRESULT CLevel_Editor::Ready_Lights()

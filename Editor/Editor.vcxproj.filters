@@ -7,17 +7,20 @@
     <Filter Include="98. Defines">
       <UniqueIdentifier>{6328b3a1-f122-4b3d-a3ac-53b35f52d2df}</UniqueIdentifier>
     </Filter>
-    <Filter Include="00. MainApp">
-      <UniqueIdentifier>{c743d727-99d4-48b5-ab2b-8277c462a57a}</UniqueIdentifier>
-    </Filter>
     <Filter Include="01. Levels">
       <UniqueIdentifier>{f2bf1799-9d7f-4549-9f6d-bdc5fff4aac9}</UniqueIdentifier>
     </Filter>
     <Filter Include="01. Levels\Editor">
       <UniqueIdentifier>{f49c12ad-8279-4978-ae50-00938f900dc0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ImGui">
+      <UniqueIdentifier>{d29565a3-0460-46f3-bbe1-3f973c76b1ee}</UniqueIdentifier>
+    </Filter>
     <Filter Include="97. Shared_Client">
-      <UniqueIdentifier>{dea9a828-b5d7-466c-8359-56d159b9b6b0}</UniqueIdentifier>
+      <UniqueIdentifier>{71b8efee-5c74-41c4-a6b9-af948c7768a0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="00. EditorApp">
+      <UniqueIdentifier>{c743d727-99d4-48b5-ab2b-8277c462a57a}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -33,20 +36,35 @@
     <ClInclude Include="targetver.h">
       <Filter>99. Default</Filter>
     </ClInclude>
-    <ClInclude Include="Editor_Defines.h">
-      <Filter>98. Defines</Filter>
-    </ClInclude>
     <ClInclude Include="public\EditorApp.h">
-      <Filter>00. MainApp</Filter>
+      <Filter>00. EditorApp</Filter>
     </ClInclude>
     <ClInclude Include="public\Level_Editor.h">
       <Filter>01. Levels\Editor</Filter>
     </ClInclude>
-    <ClInclude Include="..\Client\Public\BackGround.h">
-      <Filter>97. Shared_Client</Filter>
+    <ClInclude Include="Public\ImGui\imgui.h">
+      <Filter>ImGui</Filter>
     </ClInclude>
-    <ClInclude Include="..\Client\Public\Camera_Free.h">
-      <Filter>97. Shared_Client</Filter>
+    <ClInclude Include="Public\ImGui\imgui_impl_dx11.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Public\ImGui\imgui_impl_win32.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Public\ImGui\imgui_internal.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Public\ImGui\imstb_rectpack.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Public\ImGui\imstb_textedit.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Public\ImGui\imstb_truetype.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Public\ImGui\imconfig.h">
+      <Filter>ImGui</Filter>
     </ClInclude>
     <ClInclude Include="..\Client\Public\Client_Defines.h">
       <Filter>97. Shared_Client</Filter>
@@ -64,6 +82,9 @@
       <Filter>97. Shared_Client</Filter>
     </ClInclude>
     <ClInclude Include="..\Client\Public\Maelle_Hair.h">
+      <Filter>97. Shared_Client</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Client\Public\Maelle_Weapon.h">
       <Filter>97. Shared_Client</Filter>
     </ClInclude>
     <ClInclude Include="..\Client\Public\Monster.h">
@@ -84,6 +105,18 @@
     <ClInclude Include="..\Client\Public\Verso_Hair.h">
       <Filter>97. Shared_Client</Filter>
     </ClInclude>
+    <ClInclude Include="..\Client\Public\BackGround.h">
+      <Filter>97. Shared_Client</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Client\Public\Camera_Free.h">
+      <Filter>97. Shared_Client</Filter>
+    </ClInclude>
+    <ClInclude Include="Public\Editor_Defines.h">
+      <Filter>98. Defines</Filter>
+    </ClInclude>
+    <ClInclude Include="Public\Editor_Enum.h">
+      <Filter>98. Defines</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Image Include="Editor.ico">
@@ -103,13 +136,31 @@
       <Filter>99. Default</Filter>
     </ClCompile>
     <ClCompile Include="private\EditorApp.cpp">
-      <Filter>00. MainApp</Filter>
+      <Filter>00. EditorApp</Filter>
     </ClCompile>
     <ClCompile Include="private\Level_Editor.cpp">
       <Filter>01. Levels\Editor</Filter>
     </ClCompile>
-    <ClCompile Include="..\Client\Private\BackGround.cpp">
-      <Filter>97. Shared_Client</Filter>
+    <ClCompile Include="Private\ImGui\imgui_demo.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="Private\ImGui\imgui_draw.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="Private\ImGui\imgui_impl_dx11.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="Private\ImGui\imgui_impl_win32.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="Private\ImGui\imgui_tables.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="Private\ImGui\imgui_widgets.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="Private\ImGui\imgui.cpp">
+      <Filter>ImGui</Filter>
     </ClCompile>
     <ClCompile Include="..\Client\Private\Camera_Free.cpp">
       <Filter>97. Shared_Client</Filter>
@@ -129,6 +180,9 @@
     <ClCompile Include="..\Client\Private\Maelle_Hair.cpp">
       <Filter>97. Shared_Client</Filter>
     </ClCompile>
+    <ClCompile Include="..\Client\Private\Maelle_Weapon.cpp">
+      <Filter>97. Shared_Client</Filter>
+    </ClCompile>
     <ClCompile Include="..\Client\Private\Monster.cpp">
       <Filter>97. Shared_Client</Filter>
     </ClCompile>
@@ -145,6 +199,9 @@
       <Filter>97. Shared_Client</Filter>
     </ClCompile>
     <ClCompile Include="..\Client\Private\Verso_Hair.cpp">
+      <Filter>97. Shared_Client</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Client\Private\BackGround.cpp">
       <Filter>97. Shared_Client</Filter>
     </ClCompile>
   </ItemGroup>

@@ -109,7 +109,7 @@
       <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>Public/;../Client/Public/;../EngineSDK/inc/</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>Public/;../Client/Public/;../EngineSDK/inc/;Public/ImGui/</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -127,7 +127,7 @@
       <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>Public/;../Client/Public/;../EngineSDK/inc/</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>Public/;../Client/Public/;../EngineSDK/inc/;Public/ImGui/</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -145,6 +145,7 @@
     <ClInclude Include="..\Client\Public\Maelle_Body.h" />
     <ClInclude Include="..\Client\Public\Maelle_Face.h" />
     <ClInclude Include="..\Client\Public\Maelle_Hair.h" />
+    <ClInclude Include="..\Client\Public\Maelle_Weapon.h" />
     <ClInclude Include="..\Client\Public\Monster.h" />
     <ClInclude Include="..\Client\Public\Terrain.h" />
     <ClInclude Include="..\Client\Public\Verso.h" />
@@ -152,9 +153,18 @@
     <ClInclude Include="..\Client\Public\Verso_Face.h" />
     <ClInclude Include="..\Client\Public\Verso_Hair.h" />
     <ClInclude Include="Editor.h" />
-    <ClInclude Include="Editor_Defines.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="public\EditorApp.h" />
+    <ClInclude Include="Public\Editor_Defines.h" />
+    <ClInclude Include="Public\Editor_Enum.h" />
+    <ClInclude Include="Public\ImGui\imconfig.h" />
+    <ClInclude Include="Public\ImGui\imgui.h" />
+    <ClInclude Include="Public\ImGui\imgui_impl_dx11.h" />
+    <ClInclude Include="Public\ImGui\imgui_impl_win32.h" />
+    <ClInclude Include="Public\ImGui\imgui_internal.h" />
+    <ClInclude Include="Public\ImGui\imstb_rectpack.h" />
+    <ClInclude Include="Public\ImGui\imstb_textedit.h" />
+    <ClInclude Include="Public\ImGui\imstb_truetype.h" />
     <ClInclude Include="public\Level_Editor.h" />
     <ClInclude Include="Resource.h" />
     <ClInclude Include="targetver.h" />
@@ -167,6 +177,7 @@
     <ClCompile Include="..\Client\Private\Maelle_Body.cpp" />
     <ClCompile Include="..\Client\Private\Maelle_Face.cpp" />
     <ClCompile Include="..\Client\Private\Maelle_Hair.cpp" />
+    <ClCompile Include="..\Client\Private\Maelle_Weapon.cpp" />
     <ClCompile Include="..\Client\Private\Monster.cpp" />
     <ClCompile Include="..\Client\Private\Terrain.cpp" />
     <ClCompile Include="..\Client\Private\Verso.cpp" />
@@ -175,6 +186,13 @@
     <ClCompile Include="..\Client\Private\Verso_Hair.cpp" />
     <ClCompile Include="Editor.cpp" />
     <ClCompile Include="private\EditorApp.cpp" />
+    <ClCompile Include="Private\ImGui\imgui.cpp" />
+    <ClCompile Include="Private\ImGui\imgui_demo.cpp" />
+    <ClCompile Include="Private\ImGui\imgui_draw.cpp" />
+    <ClCompile Include="Private\ImGui\imgui_impl_dx11.cpp" />
+    <ClCompile Include="Private\ImGui\imgui_impl_win32.cpp" />
+    <ClCompile Include="Private\ImGui\imgui_tables.cpp" />
+    <ClCompile Include="Private\ImGui\imgui_widgets.cpp" />
     <ClCompile Include="private\Level_Editor.cpp" />
   </ItemGroup>
   <ItemGroup>
