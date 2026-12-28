@@ -157,6 +157,7 @@
     <ClInclude Include="public\EditorApp.h" />
     <ClInclude Include="Public\Editor_Defines.h" />
     <ClInclude Include="Public\Editor_Enum.h" />
+    <ClInclude Include="Public\Editor_Struct.h" />
     <ClInclude Include="Public\ImGui\imconfig.h" />
     <ClInclude Include="Public\ImGui\imgui.h" />
     <ClInclude Include="Public\ImGui\imgui_impl_dx11.h" />
