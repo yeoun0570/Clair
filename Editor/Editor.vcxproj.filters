@@ -117,6 +117,9 @@
     <ClInclude Include="Public\Editor_Enum.h">
       <Filter>98. Defines</Filter>
     </ClInclude>
+    <ClInclude Include="Public\Editor_Struct.h">
+      <Filter>98. Defines</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Image Include="Editor.ico">

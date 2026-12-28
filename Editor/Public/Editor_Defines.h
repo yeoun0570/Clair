@@ -3,6 +3,7 @@
 #include "Client_Defines.h"
 
 #include "Editor_Enum.h"
+#include "Editor_Struct.h"
 
 using namespace Editor;
 
