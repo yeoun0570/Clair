@@ -40,6 +40,7 @@
 #include "VIBuffer_Rect.h"
 #include "ConstantBuffer.h"
 #include "VIBuffer_Terrain.h"
+#include "VIBuffer_Cube.h"
 
 #pragma endregion
 
@@ -47,6 +48,7 @@
 
 #include "Renderer.h"
 #include "Pipeline.h"
+#include "RenderState.h"
 
 #pragma endregion
 
@@ -143,6 +145,10 @@ public:
 	void Render_Font(const wstring_t& strFontTag, const wchar_t* pText, fvector_t vPosition, fvector_t vColor = XMVectorSet(1.f, 1.f, 1.f, 1.f), f32_t fRotation = 0.f, fvector_t vOrigin = XMVectorSet(0.f, 0.f, 0.f, 1.f), fvector_t vScale = XMVectorSet(1.f, 1.f, 1.f, 1.f));
 #pragma endregion
 
+#pragma region RENDERSTATE
+	HRESULT Bind_RenderState(RENDERSTATE eState, const wstring_t& strRenderStateTag);
+#pragma endregion
+
 private:
 	unique_ptr<CTimer_Manager>				m_pTimer_Manager = { nullptr };
 	unique_ptr<CLevel_Manager>				m_pLevel_Manager = { nullptr };
@@ -156,9 +162,7 @@ private:
 	unique_ptr<CLight_Manager>				m_pLight_Manager = { nullptr };
 	unique_ptr<CPicking>					m_pPicking = { nullptr };
 	unique_ptr<CFont_Manager>				m_pFont_Manager = { nullptr };
-
-
-	
+	unique_ptr<CRenderState>				m_pRenderState = { nullptr };
 
 private:
 	float2_t			m_vViewportSize = {};

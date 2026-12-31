@@ -14,6 +14,9 @@ namespace Client
 	enum class SHADER { VERTEX, PIXEL, END };
 }
 
+#include "Client_Struct.h"
+#include "Client_Function.h"
+
 using namespace Client;
 
 extern HWND g_hWnd;

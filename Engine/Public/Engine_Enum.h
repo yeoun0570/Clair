@@ -12,6 +12,7 @@ namespace Engine
 	enum class P_CB_SLOT { LIGHT, FRAME, MATERIAL, END };
 	enum class LIGHT { DIRECTIONAL, POINT, END };
 	enum class MODEL { NONANIM, ANIM, END };
+	enum class RENDERSTATE { RASTERIZER, DEPTH_STENCIL, BLEND, END };
 	
 	//enum COMPONENTID { ID_DYNAMIC, ID_STATIC, ID_END };
 

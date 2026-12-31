@@ -181,6 +181,7 @@
     <ClInclude Include="Public\Prototype.h" />
     <ClInclude Include="Public\Prototype_Manager.h" />
     <ClInclude Include="Public\Renderer.h" />
+    <ClInclude Include="Public\RenderState.h" />
     <ClInclude Include="public\SamplerState.h" />
     <ClInclude Include="public\Sampler_Manager.h" />
     <ClInclude Include="public\Shader.h" />
@@ -191,6 +192,7 @@
     <ClInclude Include="Public\UIObject.h" />
     <ClInclude Include="public\VertexShader.h" />
     <ClInclude Include="public\VIBuffer.h" />
+    <ClInclude Include="Public\VIBuffer_Cube.h" />
     <ClInclude Include="Public\VIBuffer_Rect.h" />
     <ClInclude Include="Public\VIBuffer_Terrain.h" />
   </ItemGroup>
@@ -224,6 +226,7 @@
     <ClCompile Include="Private\Prototype.cpp" />
     <ClCompile Include="Private\Prototype_Manager.cpp" />
     <ClCompile Include="Private\Renderer.cpp" />
+    <ClCompile Include="Private\RenderState.cpp" />
     <ClCompile Include="private\SamplerState.cpp" />
     <ClCompile Include="private\Sampler_Manager.cpp" />
     <ClCompile Include="private\Shader.cpp" />
@@ -234,6 +237,7 @@
     <ClCompile Include="Private\UIObject.cpp" />
     <ClCompile Include="private\VertexShader.cpp" />
     <ClCompile Include="private\VIBuffer.cpp" />
+    <ClCompile Include="Private\VIBuffer_Cube.cpp" />
     <ClCompile Include="Private\VIBuffer_Rect.cpp" />
     <ClCompile Include="Private\VIBuffer_Terrain.cpp" />
   </ItemGroup>

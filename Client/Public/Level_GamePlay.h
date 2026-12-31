@@ -22,6 +22,7 @@ private:
 	HRESULT Ready_Layer_Characters(const wstring_t& strLayerTag);
 	HRESULT Ready_Layer_Monster(const wstring_t& strLayerTag);
 	HRESULT Ready_Layer_BackGround(const wstring_t& strLayerTag);
+	HRESULT Ready_Map(const wchar_t* pFilePath);
 
 public:
 	static shared_ptr<CLevel_GamePlay> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);

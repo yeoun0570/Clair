@@ -139,6 +139,24 @@
     <Filter Include="01.Utility\11. Font\Manager">
       <UniqueIdentifier>{f2c6f2d4-8d02-42ee-b6e8-15281025986e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="01.Utility\12. RenderState">
+      <UniqueIdentifier>{64010075-82e1-431f-8820-54b0430d7d3c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="01.Utility\04.Component\VIBuffer\Cube">
+      <UniqueIdentifier>{d60bb204-47b9-4c3e-84a6-bb5f2ebd9bbc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="98.ShaderFiles">
+      <UniqueIdentifier>{c59845c4-2e6f-445d-9a58-bb7bc3ce3e71}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="98.ShaderFiles\Include">
+      <UniqueIdentifier>{56a670bd-3dba-47ca-8da4-7ebd14ba0c68}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="98.ShaderFiles\Vertex">
+      <UniqueIdentifier>{1975a1af-47a0-4a65-bb0b-2ce4962c36fa}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="98.ShaderFiles\Pixel">
+      <UniqueIdentifier>{945c6a28-2880-4f9c-95f5-8e6411d4e8f9}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Public\Engine_Defines.h">
@@ -285,6 +303,12 @@
     <ClInclude Include="public\Font_Manager.h">
       <Filter>01.Utility\11. Font\Manager</Filter>
     </ClInclude>
+    <ClInclude Include="Public\RenderState.h">
+      <Filter>01.Utility\12. RenderState</Filter>
+    </ClInclude>
+    <ClInclude Include="Public\VIBuffer_Cube.h">
+      <Filter>01.Utility\04.Component\VIBuffer\Cube</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Private\Timer_Manager.cpp">
@@ -410,9 +434,19 @@
     <ClCompile Include="private\Font_Manager.cpp">
       <Filter>01.Utility\11. Font\Manager</Filter>
     </ClCompile>
+    <ClCompile Include="Private\RenderState.cpp">
+      <Filter>01.Utility\12. RenderState</Filter>
+    </ClCompile>
+    <ClCompile Include="Private\VIBuffer_Cube.cpp">
+      <Filter>01.Utility\04.Component\VIBuffer\Cube</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\EngineSDK\hlsl\Engine_PixelShader_Defines.hlsli" />
-    <None Include="..\EngineSDK\hlsl\Engine_VertexShader_Defines.hlsli" />
+    <None Include="..\EngineSDK\hlsl\Engine_PixelShader_Defines.hlsli">
+      <Filter>98.ShaderFiles\Include</Filter>
+    </None>
+    <None Include="..\EngineSDK\hlsl\Engine_VertexShader_Defines.hlsli">
+      <Filter>98.ShaderFiles\Include</Filter>
+    </None>
   </ItemGroup>
 </Project>

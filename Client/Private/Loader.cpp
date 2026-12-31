@@ -4,7 +4,10 @@
 
 #include "Camera_Free.h"
 #include "BackGround.h"
+
 #include "Terrain.h"
+#include "Sky.h"
+
 #include "Monster.h"
 #include "Verso.h"
 #include "Verso_Body.h"
@@ -134,6 +137,12 @@ HRESULT CLoader::Loading_For_GamePlayLV()
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Texture_Terrain"),
         CTexture::Create(m_pDevice, m_pContext, TEXT("Bin/Resources/Textures/Terrain/Tile0.jpg"), 1))))
         return E_FAIL;
+
+    /* For.Prototype_Component_Texture_Sky */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Texture_Sky"),
+        CTexture::Create(m_pDevice, m_pContext, TEXT("Bin/Resources/Textures/SkyBox/Sky_%d.dds"), 4))))
+        return E_FAIL;
+
 #pragma endregion
 
 #pragma region MODEL
@@ -151,6 +160,11 @@ HRESULT CLoader::Loading_For_GamePlayLV()
     /* For.Prototype_Component_Model_ForkLift */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_ForkLift"),
         CModel::Create(m_pDevice, m_pContext, "Bin/Resources/Data/Tests/ForkLift.model"))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_VIBuffer_Cube */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_VIBuffer_Cube"),
+        CVIBuffer_Cube::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
 
@@ -255,6 +269,16 @@ HRESULT CLoader::Loading_For_GamePlayLV()
         CPixelShader::Create(m_pDevice, m_pContext, TEXT("Bin/ShaderFiles/PixelShader/PS_Mesh.hlsl")))))
         return E_FAIL;
 
+    /* For.Prototype_Component_VertexShader_Cube */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_VertexShader_Cube"),
+        CVertexShader::Create(m_pDevice, m_pContext, TEXT("Bin/ShaderFiles/VertexShader/VS_Cube.hlsl"), VTXCUBE::Elements, VTXCUBE::iNumElements))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_PixelShader_Cube */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_PixelShader_Cube"),
+        CPixelShader::Create(m_pDevice, m_pContext, TEXT("Bin/ShaderFiles/PixelShader/PS_Cube.hlsl")))))
+        return E_FAIL;
+
 #pragma endregion
 
 #pragma region SOUND
@@ -263,12 +287,20 @@ HRESULT CLoader::Loading_For_GamePlayLV()
 
 #pragma endregion
 
-#pragma region OBJECT
+#pragma region PROTOTYPE
     lstrcpy(m_szLoadingText, TEXT("원형을 로딩 중 입니다."));
     /* For.Prototype_GameObject_Terrain */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Terrain"),
         CTerrain::Create(m_pDevice, m_pContext))))
         return E_FAIL;
+
+    /* For.Prototype_GameObject_Sky */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Sky"),
+        CSky::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+
+
 
     /* For.Prototype_GameObject_Camera_Free */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Camera_Free"),

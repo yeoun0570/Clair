@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Client_Defines.h"
+#include "Engine_Defines.h"
 
 #include "Editor_Enum.h"
 #include "Editor_Struct.h"
