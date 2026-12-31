@@ -29,9 +29,18 @@ public:
 public:
 	shared_ptr<CComponent> Find_Component(const wstring_t& strComponentTag);
 
+	bool_t Is_Dead() const {
+		return m_isDead;
+	}
+
+	void Set_Dead() {
+		m_isDead = true;
+	}
+
 
 protected:
 	uint32_t					m_iData = {};
+	bool_t						m_isDead = { false };
 	shared_ptr<CTransform>		m_pTransformCom = { nullptr };
 
 protected:

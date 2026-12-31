@@ -13,7 +13,7 @@ public:
 
 public:
 	HRESULT Add_Font(const wstring_t& strFontTag, const wchar_t* pFontFilePath);
-	HRESULT Render(const wstring_t& strFontTag, const wchar_t* pText, fvector_t vPosition, fvector_t vColor, f32_t fRotation, fvector_t vOrigin, fvector_t vScale);
+	void Render(const wstring_t& strFontTag, const wchar_t* pText, fvector_t vPosition, fvector_t vColor, f32_t fRotation, fvector_t vOrigin, fvector_t vScale);
 
 private:
 	ComPtr<ID3D11Device>			m_pDevice = { nullptr };

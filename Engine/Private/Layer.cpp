@@ -16,6 +16,12 @@ HRESULT CLayer::Add_GameObject(shared_ptr<CGameObject> pGameObject)
 
 void CLayer::Priority_Update(f32_t fTimeDelta)
 {
+	/* 죽은 오브젝트를 목록에서 뺀다 (목록을 돌기 전이라 안전하다) */
+	m_GameObjects.remove_if([](const shared_ptr<CGameObject>& pGameObject)->bool_t {
+		return nullptr != pGameObject && true == pGameObject->Is_Dead();
+		});
+
+
 	for (auto& pGameObject : m_GameObjects)
 	{
 		if (nullptr != pGameObject)

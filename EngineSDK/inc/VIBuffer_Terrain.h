@@ -16,6 +16,7 @@ public:
 
 public:
 	bool_t Picking(fmatrix_t WorldMatrix, float3_t* pPickedPos);
+	bool_t Get_Height(fmatrix_t WorldMatrix, const float3_t& vWorldPos, f32_t* pHeight);
 
 private:
 	uint32_t		m_iNumVerticesX{}, m_iNumVerticesZ{};

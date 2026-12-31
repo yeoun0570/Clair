@@ -62,6 +62,8 @@ HRESULT CMonster::Render()
 	if (FAILED(Bind_Shader_Resources()))
 		return E_FAIL;
 
+	if (FAILED(Begin_RenderState()))
+		return E_FAIL;
 
 	uint32_t iNumMeshes = m_pModelCom->Get_NumMeshes();
 
@@ -75,6 +77,8 @@ HRESULT CMonster::Render()
 		m_pModelCom->Render(i);
 	}
 
+	if (FAILED(End_RenderState()))
+		return E_FAIL;
 
 	if (FAILED(Release_Shader_Resources()))
 		return E_FAIL;
@@ -118,6 +122,24 @@ HRESULT CMonster::Release_Shader_Resources()
 {
 	for (auto& pShaderCom : m_pShaderCom)
 		pShaderCom->End();
+
+	return S_OK;
+}
+
+HRESULT CMonster::Begin_RenderState()
+{
+	if (FAILED(CGameInstance::Get().Bind_RenderState(RENDERSTATE::BLEND,
+		g_strBSTag_AlphaBlend)))
+		return E_FAIL;
+
+	return S_OK;
+}
+
+HRESULT CMonster::End_RenderState()
+{
+	if (FAILED(CGameInstance::Get().Bind_RenderState(RENDERSTATE::BLEND,
+		g_strBSTag_Default)))
+		return E_FAIL;
 
 	return S_OK;
 }

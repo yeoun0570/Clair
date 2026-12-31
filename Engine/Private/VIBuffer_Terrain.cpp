@@ -210,6 +210,43 @@ bool_t CVIBuffer_Terrain::Picking(fmatrix_t WorldMatrix, _Out_ float3_t* pPicked
     return true;
 }
 
+bool_t CVIBuffer_Terrain::Get_Height(fmatrix_t WorldMatrix, const float3_t& vWorldPos, _Out_ f32_t* pHeight)
+{
+    /* 1. 월드 위치 -> 지형의 로컬 위치 */
+    float3_t    vLocalPos = {};
+    XMStoreFloat3(&vLocalPos, XMVector3TransformCoord(XMLoadFloat3(&vWorldPos), XMMatrixInverse(nullptr, WorldMatrix)));
+
+    /* 2. 지형 밖이면 높이를 구할 수 없다 */
+    if (vLocalPos.x < 0.f || vLocalPos.x >= m_iNumVerticesX - 1.f ||
+        vLocalPos.z < 0.f || vLocalPos.z >= m_iNumVerticesZ - 1.f)
+        return false;
+
+    /* 3. 몇 번째 칸인지(정수), 그 칸 안의 어디인지(0 ~ 1) */
+    uint32_t    iX = static_cast<uint32_t>(vLocalPos.x);
+    uint32_t    iZ = static_cast<uint32_t>(vLocalPos.z);
+    f32_t       fX = vLocalPos.x - iX;
+    f32_t       fZ = vLocalPos.z - iZ;
+
+    /* 4. 칸의 네 모서리 높이 */
+    uint32_t    iIndex = iZ * m_iNumVerticesX + iX;
+
+    f32_t       fLB = m_pVertexPositions[iIndex].y;                         /* 왼쪽 아래 */
+    f32_t       fRB = m_pVertexPositions[iIndex + 1].y;                     /* 오른쪽 아래 */
+    f32_t       fLT = m_pVertexPositions[iIndex + m_iNumVerticesX].y;       /* 왼쪽 위 */
+    f32_t       fRT = m_pVertexPositions[iIndex + m_iNumVerticesX + 1].y;   /* 오른쪽 위 */
+
+    /* 5. 칸은 삼각형 두 개이므로, 어느 쪽인지에 따라 계산한다 */
+    if (fX + fZ > 1.f)
+        vLocalPos.y = fRT + (fLT - fRT) * (1.f - fX) + (fRB - fRT) * (1.f - fZ);
+    else
+        vLocalPos.y = fLB + (fRB - fLB) * fX + (fLT - fLB) * fZ;
+
+    /* 6. 다시 월드로 바꿔 높이만 돌려준다 */
+    *pHeight = XMVectorGetY(XMVector3TransformCoord(XMLoadFloat3(&vLocalPos), WorldMatrix));
+
+    return true;
+}
+
 shared_ptr<CVIBuffer_Terrain> CVIBuffer_Terrain::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, const wchar_t* pHeightMapFilePath)
 {
     auto    pInstance = shared_ptr<CVIBuffer_Terrain>(new CVIBuffer_Terrain(pDevice, pContext));

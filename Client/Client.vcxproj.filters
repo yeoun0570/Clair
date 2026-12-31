@@ -85,6 +85,9 @@
     <Filter Include="02.GameObjects\Characters\Maelle\Maelle_Hair">
       <UniqueIdentifier>{9b9f64a8-caa7-47c7-a7de-f4e77229eca9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02.GameObjects\Sky">
+      <UniqueIdentifier>{36c06580-a494-4cbb-b177-1b13b53322a1}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="public\MainApp.h">
@@ -156,6 +159,15 @@
     <ClInclude Include="public\Maelle_Weapon.h">
       <Filter>02.GameObjects\Characters\Maelle\Maelle_Weapon</Filter>
     </ClInclude>
+    <ClInclude Include="Public\Client_Struct.h">
+      <Filter>98.Defines</Filter>
+    </ClInclude>
+    <ClInclude Include="Public\Client_Function.h">
+      <Filter>98.Defines</Filter>
+    </ClInclude>
+    <ClInclude Include="Public\Sky.h">
+      <Filter>02.GameObjects\Sky</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Private\MainApp.cpp">
@@ -215,6 +227,9 @@
     <ClCompile Include="private\Maelle_Weapon.cpp">
       <Filter>02.GameObjects\Characters\Maelle\Maelle_Weapon</Filter>
     </ClCompile>
+    <ClCompile Include="Private\Sky.cpp">
+      <Filter>02.GameObjects\Sky</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Image Include="Client.ico">
@@ -249,6 +264,12 @@
       <Filter>97.ShaderFiles\Pixel</Filter>
     </FxCompile>
     <FxCompile Include="Bin\ShaderFiles\VertexShader\VS_AnimMesh.hlsl">
+      <Filter>97.ShaderFiles\Vertex</Filter>
+    </FxCompile>
+    <FxCompile Include="Bin\ShaderFiles\PixelShader\PS_Cube.hlsl">
+      <Filter>97.ShaderFiles\Pixel</Filter>
+    </FxCompile>
+    <FxCompile Include="Bin\ShaderFiles\VertexShader\VS_Cube.hlsl">
       <Filter>97.ShaderFiles\Vertex</Filter>
     </FxCompile>
   </ItemGroup>

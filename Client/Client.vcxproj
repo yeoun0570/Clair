@@ -146,6 +146,8 @@
     <ClInclude Include="public\BackGround.h" />
     <ClInclude Include="Public\Camera_Free.h" />
     <ClInclude Include="Public\Client_Defines.h" />
+    <ClInclude Include="Public\Client_Function.h" />
+    <ClInclude Include="Public\Client_Struct.h" />
     <ClInclude Include="Public\Level_GamePlay.h" />
     <ClInclude Include="Public\Level_Loading.h" />
     <ClInclude Include="public\Level_Logo.h" />
@@ -156,6 +158,7 @@
     <ClInclude Include="Public\Maelle_Hair.h" />
     <ClInclude Include="public\MainApp.h" />
     <ClInclude Include="Public\Monster.h" />
+    <ClInclude Include="Public\Sky.h" />
     <ClInclude Include="Public\Terrain.h" />
     <ClInclude Include="public\Verso.h" />
     <ClInclude Include="public\Verso_Body.h" />
@@ -179,6 +182,7 @@
     <ClCompile Include="Private\Maelle_Hair.cpp" />
     <ClCompile Include="Private\MainApp.cpp" />
     <ClCompile Include="Private\Monster.cpp" />
+    <ClCompile Include="Private\Sky.cpp" />
     <ClCompile Include="Private\Terrain.cpp" />
     <ClCompile Include="private\Verso.cpp" />
     <ClCompile Include="private\Verso_Body.cpp" />
@@ -194,6 +198,12 @@
     <Image Include="small.ico" />
   </ItemGroup>
   <ItemGroup>
+    <FxCompile Include="Bin\ShaderFiles\PixelShader\PS_Cube.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+    </FxCompile>
     <FxCompile Include="Bin\ShaderFiles\PixelShader\PS_Mesh.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
@@ -213,6 +223,12 @@
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
     <FxCompile Include="Bin\ShaderFiles\VertexShader\VS_AnimMesh.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Bin\ShaderFiles\VertexShader\VS_Cube.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>

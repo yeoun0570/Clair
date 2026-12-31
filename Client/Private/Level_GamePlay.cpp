@@ -26,6 +26,9 @@ HRESULT CLevel_GamePlay::Initialize()
     if (FAILED(Ready_Layer_BackGround(TEXT("Layer_BackGround"))))
         return E_FAIL;
 
+    if (FAILED(Ready_Map(TEXT("Bin/Resources/Data/Maps/Test2.map"))))
+        return E_FAIL;
+
 	return S_OK;
 }
 
@@ -107,6 +110,45 @@ HRESULT CLevel_GamePlay::Ready_Layer_BackGround(const wstring_t& strLayerTag)
     if (FAILED(CGameInstance::Get().Add_GameObject(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Terrain"),
         ETOUI(LEVEL::GAMEPLAY), strLayerTag)))
         return E_FAIL;
+
+    if (FAILED(CGameInstance::Get().Add_GameObject(ETOUI(LEVEL::GAMEPLAY),
+        TEXT("Prototype_GameObject_Sky"),
+        ETOUI(LEVEL::GAMEPLAY), strLayerTag)))
+        return E_FAIL;
+
+
+    return S_OK;
+}
+
+
+HRESULT CLevel_GamePlay::Ready_Map(const wchar_t* pFilePath)
+{
+    vector<MAP_OBJECT_DESC>     Objects;
+
+    if (FAILED(Read_MapFile(pFilePath, Objects)))
+    {
+        MSG_BOX("Failed to Load : Map");
+        return E_FAIL;
+    }
+
+    for (auto& Object : Objects)
+    {
+        /* 1. 저장된 태그로 오브젝트를 만든다 */
+        shared_ptr<CGameObject>     pGameObject = { nullptr };
+
+        if (FAILED(CGameInstance::Get().Add_GameObject(ETOUI(LEVEL::GAMEPLAY), Object.szPrototypeTag,
+            ETOUI(LEVEL::GAMEPLAY), Object.szLayerTag, nullptr, &pGameObject)))
+            return E_FAIL;
+
+        auto    pTransformCom = dynamic_pointer_cast<CTransform>(pGameObject->Find_Component(g_strTransformComTag));
+        if (nullptr == pTransformCom)
+            return E_FAIL;
+
+        /* 2. 위치, 크기, 회전 적용 (에디터의 Spawn_Object와 같은 순서) */
+        pTransformCom->Set_State(STATE::POSITION, XMVectorSetW(XMLoadFloat3(&Object.vPosition), 1.f));
+        pTransformCom->SetUp_Scale(Object.vScale.x, Object.vScale.y, Object.vScale.z);
+        pTransformCom->Rotation(Object.vRotation.x, Object.vRotation.y, Object.vRotation.z);
+    }
 
     return S_OK;
 }
