@@ -42,6 +42,9 @@ public:
 	void	Select_Object();
 	void	Draw_SelectedBox();
 
+	void	Drag_Selected();			/* 왼쪽 드래그로 이동 */
+	void	Rotate_Selected_ByWheel();	/* 휠로 Y축 회전 */
+
 	void	Delete_Selected();
 	HRESULT Duplicate_Selected();
 	void	Clear_Placed();
@@ -76,6 +79,10 @@ private:
 	char_t							m_szMapName[64] = "Test";		/* 입력 칸에 적힌 맵 이름 (확장자 제외) */
 	char_t							m_szCurrentMap[64] = "";		/* 지금 열어 둔 맵 이름 (비어 있으면 새 맵) */
 	vector<string>					m_MapNames;						/* 폴더에 있는 맵 이름들 */
+	
+	bool_t							m_isDragging = { false };		/* 오브젝트를 잡고 있는지 */
+	f32_t							m_fDragHeight = {};				/* 드래그할 때 쓰는 수평면의 높이 */
+	float3_t						m_vDragOffset = {};				/* 잡은 지점 -> 오브젝트 위치까지의 차이 */
 
 public:
 	static shared_ptr<CLevel_Editor> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);

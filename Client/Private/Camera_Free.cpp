@@ -25,6 +25,7 @@ HRESULT CCamera_Free::Initialize(void* pArg)
 		auto		pDesc = static_cast<CCamera_Free::CAMERA_FREE_DESC*>(pArg);
 
 		m_fMouseSensor = pDesc->fMouseSensor;
+		m_isRotate = pDesc->isRotate;
 	}
 	return S_OK;
 }
@@ -58,16 +59,22 @@ void CCamera_Free::Update(f32_t fTimeDelta)
 
 	int32_t	iMouseMove = {};
 
-	if (iMouseMove = CGameInstance::Get().Get_DIMouseMove(DIMM::X))
-	{
-		m_pTransformCom->Turn(XMVectorSet(0.f, 1.f, 0.f, 0.f), fTimeDelta * iMouseMove * m_fMouseSensor);
-	}
+	if (CGameInstance::Get().Mouse_Down(DIMK::RBUTTON))
+		m_isRotate = (m_isRotate == true) ? false : true;
 
-	if (iMouseMove = CGameInstance::Get().Get_DIMouseMove(DIMM::Y))
+
+	if (m_isRotate)
 	{
-		m_pTransformCom->Turn(m_pTransformCom->Get_State(STATE::RIGHT), fTimeDelta * iMouseMove * m_fMouseSensor);
+		if (iMouseMove = CGameInstance::Get().Get_DIMouseMove(DIMM::X))
+		{
+			m_pTransformCom->Turn(XMVectorSet(0.f, 1.f, 0.f, 0.f), fTimeDelta * iMouseMove * m_fMouseSensor);
+		}
+
+		if (iMouseMove = CGameInstance::Get().Get_DIMouseMove(DIMM::Y))
+		{
+			m_pTransformCom->Turn(m_pTransformCom->Get_State(STATE::RIGHT), fTimeDelta * iMouseMove * m_fMouseSensor);
+		}
 	}
-	
 
 	__super::Update(fTimeDelta);
 }

@@ -147,6 +147,7 @@
     <ClInclude Include="..\Client\Public\Maelle_Hair.h" />
     <ClInclude Include="..\Client\Public\Maelle_Weapon.h" />
     <ClInclude Include="..\Client\Public\Monster.h" />
+    <ClInclude Include="..\Client\Public\Sky.h" />
     <ClInclude Include="..\Client\Public\Terrain.h" />
     <ClInclude Include="..\Client\Public\Verso.h" />
     <ClInclude Include="..\Client\Public\Verso_Body.h" />
@@ -180,6 +181,7 @@
     <ClCompile Include="..\Client\Private\Maelle_Hair.cpp" />
     <ClCompile Include="..\Client\Private\Maelle_Weapon.cpp" />
     <ClCompile Include="..\Client\Private\Monster.cpp" />
+    <ClCompile Include="..\Client\Private\Sky.cpp" />
     <ClCompile Include="..\Client\Private\Terrain.cpp" />
     <ClCompile Include="..\Client\Private\Verso.cpp" />
     <ClCompile Include="..\Client\Private\Verso_Body.cpp" />

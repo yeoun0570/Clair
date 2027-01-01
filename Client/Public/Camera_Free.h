@@ -14,6 +14,7 @@ public:
 	typedef struct tagCameraFreeDesc : public CCamera::CAMERA_DESC
 	{
 		f32_t			fMouseSensor;
+		bool_t			isRotate;
 	}CAMERA_FREE_DESC;
 private:
 	CCamera_Free(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
@@ -30,6 +31,7 @@ public:
 
 private:
 	f32_t			m_fMouseSensor = {};
+	bool_t			m_isRotate = { false };
 
 public:
 	static shared_ptr<CCamera_Free> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
