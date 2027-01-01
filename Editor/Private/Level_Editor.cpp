@@ -98,6 +98,12 @@ void CLevel_Editor::Update(f32_t fTimeDelta)
         }
     }
 
+    /* 선택한 오브젝트를 마우스로 옮기고 돌린다 */
+    Drag_Selected();
+
+    if (EDITMODE::SELECT == m_eEditMode && GetForegroundWindow() == g_hWnd && false == isMouseOnImGui)
+        Rotate_Selected_ByWheel();
+
     /* 5. 선택된 오브젝트 표시 */
     Draw_SelectedBox();
 }
@@ -497,6 +503,16 @@ void CLevel_Editor::Select_Object()
             m_iSelectedPlaced = static_cast<int32_t>(i);
         }
     }
+
+    /* 맞은 것이 있으면 바로 끌 수 있게 준비한다 */
+    if (-1 != m_iSelectedPlaced)
+    {
+        vector_t    vHitPos = vRayPos + vRayDir * fMinDist;
+
+        m_fDragHeight = XMVectorGetY(vHitPos);
+        XMStoreFloat3(&m_vDragOffset, m_PlacedObjects[m_iSelectedPlaced].pTransformCom->Get_State(STATE::POSITION) - vHitPos);
+        m_isDragging = true;
+    }
 }
 
 void CLevel_Editor::Draw_SelectedBox()
@@ -547,6 +563,77 @@ void CLevel_Editor::Draw_SelectedBox()
         pDrawList->AddLine(vPoints[i + 4], vPoints[iNext + 4], iColor, 2.f);    /* 뒷면 */
         pDrawList->AddLine(vPoints[i], vPoints[i + 4], iColor, 2.f);            /* 앞뒤 연결 */
     }
+}
+
+
+void CLevel_Editor::Drag_Selected()
+{
+    if (false == m_isDragging)
+        return;
+
+    /* 버튼을 뗐거나 선택이 사라졌으면 끝 */
+    if (-1 == m_iSelectedPlaced || false == CGameInstance::Get().Mouse_Pressing(DIMK::LBUTTON))
+    {
+        m_isDragging = false;
+        return;
+    }
+
+    /* 클릭만 했을 때 움직이지 않도록, 마우스가 조금 움직인 뒤부터 시작한다 */
+    if (false == ImGui::IsMouseDragging(ImGuiMouseButton_Left))
+        return;
+
+    /* 1. 마우스 광선이 수평면과 만나는 거리 */
+    vector_t    vRayPos, vRayDir;
+    CGameInstance::Get().Transform_Picking_ToLocalSpace(XMMatrixIdentity(), vRayPos, vRayDir);
+
+    f32_t       fDirY = XMVectorGetY(vRayDir);
+
+    /* 광선이 평면과 거의 나란하면 만나지 않는다 (0으로 나누기 방지) */
+    if (fabsf(fDirY) < 0.001f)
+        return;
+
+    f32_t       fDist = (m_fDragHeight - XMVectorGetY(vRayPos)) / fDirY;
+
+    /* 카메라 뒤쪽이거나 너무 멀면 무시한다 */
+    if (fDist <= 0.f || fDist > 1000.f)
+        return;
+
+    /* 2. 만난 지점 + 처음 잡았을 때의 차이 = 새 위치 */
+    float3_t    vPosition = {};
+    XMStoreFloat3(&vPosition, vRayPos + vRayDir * fDist + XMLoadFloat3(&m_vDragOffset));
+
+    /* 3. 지형에 붙이기 (지형 밖이면 옮기지 않는다) */
+    if (true == m_isSnapToTerrain)
+    {
+        if (false == m_pTerrainBufferCom->Get_Height(XMLoadFloat4x4(m_pTerrainTransformCom->Get_WorldMatrixPtr()), vPosition, &vPosition.y))
+            return;
+    }
+
+    m_PlacedObjects[m_iSelectedPlaced].pTransformCom->Set_State(STATE::POSITION, XMVectorSetW(XMLoadFloat3(&vPosition), 1.f));
+}
+
+void CLevel_Editor::Rotate_Selected_ByWheel()
+{
+    if (-1 == m_iSelectedPlaced)
+        return;
+
+    int32_t     iWheel = CGameInstance::Get().Get_DIMouseMove(DIMM::WHEEL);
+
+    if (0 == iWheel)
+        return;
+
+    PLACED_DESC& Placed = m_PlacedObjects[m_iSelectedPlaced];
+
+    /* 휠 한 칸은 보통 120 -> 한 칸에 15도 */
+    Placed.vRotation.y += iWheel / 120.f * 15.f;
+
+    /* ImGui 칸의 범위(-180 ~ 180)에 맞춘다 */
+    if (Placed.vRotation.y > 180.f)
+        Placed.vRotation.y -= 360.f;
+    else if (Placed.vRotation.y < -180.f)
+        Placed.vRotation.y += 360.f;
+
+    Placed.pTransformCom->Rotation(Placed.vRotation.x, Placed.vRotation.y, Placed.vRotation.z);
 }
 
 void CLevel_Editor::Delete_Selected()

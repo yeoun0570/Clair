@@ -120,6 +120,9 @@
     <ClInclude Include="Public\Editor_Struct.h">
       <Filter>98. Defines</Filter>
     </ClInclude>
+    <ClInclude Include="..\Client\Public\Sky.h">
+      <Filter>97. Shared_Client</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Image Include="Editor.ico">
@@ -205,6 +208,9 @@
       <Filter>97. Shared_Client</Filter>
     </ClCompile>
     <ClCompile Include="..\Client\Private\BackGround.cpp">
+      <Filter>97. Shared_Client</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Client\Private\Sky.cpp">
       <Filter>97. Shared_Client</Filter>
     </ClCompile>
   </ItemGroup>
