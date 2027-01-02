@@ -32,6 +32,7 @@
 !/Client/Bin/Resources/**/
 !/Client/Bin/Resources/**/*.model
 !/Client/Bin/Resources/**/*.anim
+!/Client/Bin/Resources/**/*.map
 /Engine/Bin/*.exe
 /Engine/Bin/*.dll
 /Engine/Bin/*.lib
