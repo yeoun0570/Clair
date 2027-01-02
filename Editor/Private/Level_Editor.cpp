@@ -4,7 +4,7 @@
 #include "Camera_Free.h"
 
 /* 종류 이름 : PLACETYPE 순서와 같아야 한다 */
-static const char* szTypeNames[ETOUI(PLACETYPE::END)] = { "Character", "Monster" };
+static const char* szTypeNames[ETOUI(PLACETYPE::END)] = { "Character", "Monster", "NPC", "Enviroment" };
 
 
 /* 맵 이름으로 쓸 수 있는지 : 영어, 숫자, _, - 만 허용 */
@@ -389,13 +389,29 @@ HRESULT CLevel_Editor::Ready_Lights()
 HRESULT CLevel_Editor::Ready_Placeables()
 {
     /* 종류, 표시 이름, 원형 태그, 레이어 태그 */
-    m_Placeables.push_back(PLACEABLE_DESC{ PLACETYPE::CHARACTER, "Maelle",
-     TEXT("Prototype_GameObject_Maelle"), TEXT("Layer_Characters"),
-     BoundingBox(float3_t(0.f, 0.78f, 0.f), float3_t(0.45f, 0.8f, 0.3f)) });
 
+#pragma region CHARACTERS
+    m_Placeables.push_back(PLACEABLE_DESC{ PLACETYPE::CHARACTER, "Maelle",
+        TEXT("Prototype_GameObject_Maelle"), TEXT("Layer_Characters"),
+        BoundingBox(float3_t(0.f, 0.78f, 0.f), float3_t(0.45f, 0.8f, 0.3f)) });
+
+#pragma endregion
+
+#pragma region ENVIROMENT
+
+#pragma endregion
+
+#pragma region NPC
+
+#pragma endregion
+
+#pragma region TEST
     m_Placeables.push_back(PLACEABLE_DESC{ PLACETYPE::MONSTER, "Fiona", // 테스트용
         TEXT("Prototype_GameObject_Monster"), TEXT("Layer_Monster"),
         BoundingBox(float3_t(0.f, 0.7f, 0.f), float3_t(0.4f, 0.75f, 0.4f)) });
+#pragma endregion
+
+
 
     return S_OK;
 }

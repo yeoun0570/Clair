@@ -6,5 +6,5 @@ namespace Editor
 	enum class EDITMODE { PLACE, SELECT, END };
 
 	/* 배치할 오브젝트의 종류 : ImGui 목록을 나누는 기준 */
-	enum class PLACETYPE { CHARACTER, MONSTER, END };
+	enum class PLACETYPE { CHARACTER, MONSTER, NPC, ENVIROMENT, END };
 }
